@@ -456,7 +456,11 @@ button, a.link-button, label.file-button, details, .filters input[type="search"]
 .status { background: var(--lcd); color: var(--lcd-fg); border-block: 0; padding-block: 0.45rem; cursor: pointer;
   font-size: 0.9rem; line-height: 1.5; }
 .status br { display: none; }
-.status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.status > span { grid-column: 1; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Retry, when MIDI was refused: a key in the LCD's own ink at the line's right. */
+.lcd-key { grid-column: 2; grid-row: 1 / span 2; margin-left: 0.75rem; min-height: 2.5rem; padding: 0 0.85rem;
+  border: 0; border-radius: 3px; background: var(--lcd-fg); color: var(--lcd); font-weight: 600; font-size: 0.85rem; }
 .status.open > span { white-space: normal; }
 .status:focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; }
 .status .error { color: var(--lcd-fg); font-weight: 600; }

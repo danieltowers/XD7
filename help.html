@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#231c18">
   <title>XD7 help</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="help.js"></script>
@@ -28,13 +28,25 @@
 
   <section aria-labelledby="sending-heading">
     <h2 id="sending-heading">Sending a voice</h2>
-    <p>Tap a voice to send it to the edit buffer of every target that is on. Previous and Next step through the list on screen. The status line at the top shows the port in use and the result of the last send.</p>
+    <p>Tap a voice to send it to the edit buffer of every target that is on. The bar along the bottom shows the voice last sent, with its bank and slot; its ‹ and › keys step through the list on screen, sending each voice in turn.</p>
+    <ul>
+      <li><strong>Show</strong> switches the list between All (browsing by bank), Favourites and History.</li>
+      <li><strong>Search</strong> finds voices by name in the whole library, or among the favourites while Favourites is on.</li>
+      <li><strong>Shuffle</strong> sends a random voice: from the list shown, or from the whole library when browsing.</li>
+      <li><strong>The status line</strong> at the top shows the port in use and the result of the last send, one line each. Tap it to read a message in full, and again to close it.</li>
+      <li>A <strong>red light</strong> on the status line means something went wrong. When the browser refused MIDI, a <strong>Retry</strong> key appears there: allow MIDI in the browser's site settings, then tap it.</li>
+    </ul>
     <p>Memory protect stays on everywhere. Edit-buffer messages bypass it, so nothing stored on an instrument changes.</p>
   </section>
 
   <section aria-labelledby="edit-heading">
     <h2 id="edit-heading">Editing a voice</h2>
-    <p>Edit opens the controls for the voice last sent. Each move of a slider goes out at once, as a parameter change, to the targets that are on.</p>
+    <p>Edit opens the controls for the voice last sent. Each move of a slider goes out at once, as a parameter change, to the targets that are on. The controls stay off until the voice has gone out.</p>
+    <ul>
+      <li><strong>The algorithm picture</strong> shows how the six operators connect. Filled boxes along the bottom line are the carriers you hear; outlined boxes are modulators, each feeding the operator below it; the dashed line is feedback. It redraws as the algorithm changes.</li>
+      <li><strong>Algorithm and Feedback</strong> have − and + keys beside their sliders that move them one step, for an exact algorithm without dragging.</li>
+      <li><strong>Each operator</strong> has a card, numbered and marked as in the picture, with its frequency and output level.</li>
+    </ul>
     <p>An edit lives only in the instruments' edit buffers. Sending any voice replaces it, Reset sends this one again as published, and nothing is saved.</p>
     <dl class="setup">
       <dt>Frequency</dt>
@@ -67,7 +79,7 @@
 
   <section aria-labelledby="history-heading">
     <h2 id="history-heading">History</h2>
-    <p>Every voice sent, newest first, up to 200. It stays on the device being used to edit the voices.</p>
+    <p>Every voice sent, newest first, up to 200: choose History in the Show switch. It stays on the device being used to edit the voices, and Setup clears it.</p>
   </section>
 </main>
 </body>

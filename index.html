@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#231c18">
   <title>XD7 - voice auditioning tool for DX7, DX7II and TX816</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="main.js"></script>
@@ -23,8 +23,8 @@
   <p id="status" class="status" role="status" aria-live="polite">
     <span id="port-line">Port: MIDI is asked for on the first send.</span><br>
     <span id="result-line">Nothing sent yet.</span>
+    <button id="retry" type="button" class="lcd-key" aria-label="Ask for MIDI again" hidden>Retry</button>
   </p>
-  <p id="retry-row" hidden><button id="retry" type="button" class="secondary">Ask for MIDI again</button></p>
   <div id="output-row" class="row" hidden>
     <label for="output">Output</label>
     <select id="output"></select>

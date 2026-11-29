@@ -8,7 +8,8 @@
 //                               or Enter opens it in full, and again closes it
 //   port-line, result-line      the two lines of the status line
 //   output-row, output          the chooser row (shown with two or more outputs)
-//   retry-row, retry            "ask for MIDI again", shown when MIDI was refused
+//   retry                       Retry, in the status line: ask for MIDI again,
+//                               shown when MIDI was refused
 //   targets, pause              the target rows' box and the pause input
 //
 // The settings themselves live in settings.js, the messages in send.js.
@@ -32,10 +33,14 @@ export function createControls() {
   // screen reader reads them in full either way: the cut is only drawn.
   const status = $("status");
   status.tabIndex = 0;
+  // Retry, a key of its own inside the line, neither opens nor closes it.
   const openOrClose = () => status.classList.toggle("open");
-  status.addEventListener("click", openOrClose);
+  status.addEventListener("click", (event) => {
+    if (!event.target.closest("button")) openOrClose();
+  });
   status.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
+    if (event.target.closest("button")) return;
     event.preventDefault();
     openOrClose();
   });
@@ -122,7 +127,7 @@ export function createControls() {
   }
 
   async function connect() {
-    $("retry-row").hidden = true;
+    $("retry").hidden = true;
     showPort("Port: asking for MIDI. Allow it if Chrome asks.");
     try {
       access = await openMidi();
@@ -130,7 +135,7 @@ export function createControls() {
       access = null;
       output = null;
       showPort(e instanceof SendError ? e.message : String(e), true);
-      $("retry-row").hidden = false;
+      $("retry").hidden = false;
       return;
     }
     access.onstatechange = refreshPorts;
