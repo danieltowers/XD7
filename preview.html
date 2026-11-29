@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#231c18">
+  <meta name="robots" content="noindex">
+  <title>DX7 voices style preview</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- A style preview: the library page's parts, filled with example voices, in
+     the app's own stylesheet, so a change to style.css can be seen without
+     loading a library or asking for MIDI. None of the app's code runs here.
+     The markup copies index.html and the rows main.js, controls.js and
+     drawer.js build, and the hardware and help pages' parts; when any of
+     those or style.css change, change this to match (tests/test_app_preview.py
+     fails while style.css styles a class shown nowhere here). Nothing links
+     to this page: open preview.html by its address. The button at the top
+     hides or shows the Edit drawer, open from the start with all six
+     operators. -->
+<body class="library-page">
+<main>
+  <p class="hint">Style preview, not linked from the app.</p>
+  <div class="filter-buttons" id="preview-tools">
+    <button type="button" class="secondary toggle" id="toggle-drawer" aria-pressed="true">Edit drawer</button>
+  </div>
+
+  <div class="page-head">
+    <h1>DX7 voices</h1>
+    <div class="head-buttons">
+      <a class="secondary link-button" href="help.html">Help</a>
+      <button type="button" class="secondary">Setup</button>
+    </div>
+  </div>
+
+  <p class="status" id="status" role="status">
+    <span>Port: DX7 MIDI Out.</span><br>
+    <span>Sent GLASSDRIFT to DX7s and TX816.</span>
+  </p>
+
+  <div class="filters" role="search">
+    <input type="search" placeholder="Search voice names" aria-label="Search voice names">
+    <div class="filter-buttons">
+      <button type="button" class="secondary toggle" aria-pressed="true">Favourites</button>
+      <button type="button" class="secondary toggle" aria-pressed="false">History</button>
+      <button type="button" class="secondary">Shuffle</button>
+    </div>
+  </div>
+
+  <section aria-labelledby="view-title">
+    <div class="view-head">
+      <button type="button" class="secondary up">‹ Back</button>
+      <div class="view-names">
+        <p class="view-context">Starter banks › 2026-10-28-glass</p>
+        <h2 id="view-title">2026-10-28-glass</h2>
+      </div>
+    </div>
+    <ol class="items">
+      <li><button type="button" class="item slot current"><span class="slot-number">1</span><span class="item-name">GLASSDRIFT <span class="tier tier-love">Love</span></span><span class="item-detail">dx7 build agent · 2026-10-28-glass · confirmed</span></button></li>
+      <li><button type="button" class="item slot"><span class="slot-number">2</span><span class="item-name">GLASSBELL <span class="tier tier-like">Like</span></span><span class="item-detail">dx7 build agent · 2026-10-28-glass · confirmed</span></button></li>
+      <li><button type="button" class="item slot"><span class="slot-number">3</span><span class="item-name">FROST KEYS</span><span class="item-detail">dx7 build agent · 2026-10-28-glass · tried</span></button></li>
+      <li><button type="button" class="item slot unsendable"><span class="slot-number">4</span><span class="item-name">(no name)</span><span class="item-detail">empty slot</span></button></li>
+    </ol>
+    <p><button type="button" class="secondary more">Showing 4 of 32. Show 28 more</button></p>
+  </section>
+
+  <h2>Banks and folders</h2>
+  <ol class="items">
+    <li><button type="button" class="item"><span class="item-name">Starter banks</span><span class="item-detail">8 banks</span></button></li>
+    <li><button type="button" class="item"><span class="item-name">2026-11-08-slow-bloom</span><span class="item-detail">1 bank</span></button></li>
+  </ol>
+
+  <h2>Empty library</h2>
+  <div class="empty">
+    <p>No voices yet. Load the starter voices to try the app, or open .syx bank files of your own. <a href="help.html">Help</a> says which browsers work.</p>
+    <button type="button" class="send">Load the starter voices</button>
+    <label class="secondary file-button">Open .syx or library files</label>
+  </div>
+
+  <h2>Status with an error</h2>
+  <p class="status">
+    <span class="error">Port: MIDI was refused. Allow it in the site settings, then ask again.</span><br>
+    <span>Nothing sent yet.</span>
+  </p>
+  <p><button type="button" class="secondary">Ask for MIDI again</button></p>
+
+  <section>
+    <h2>Targets and pause</h2>
+    <div class="row target"><input type="checkbox" id="p-on-dx7s" checked><label for="p-on-dx7s">DX7s</label><label class="address-label" for="p-ad-dx7s">Device number</label><input id="p-ad-dx7s" type="number" min="1" max="16" value="1"></div>
+    <div class="row target"><input type="checkbox" id="p-on-tx816" checked><label for="p-on-tx816">TX816</label><label class="address-label" for="p-ad-tx816">Channel</label><input id="p-ad-tx816" type="number" min="1" max="16" value="3"></div>
+    <div class="row target"><input type="checkbox" id="p-on-other"><label for="p-on-other">another DX7 or Dexed</label><label class="address-label" for="p-ad-other">Address</label><input id="p-ad-other" type="number" min="1" max="16" value="1"></div>
+    <div class="row"><label for="p-pause">Pause between messages (ms)</label><input id="p-pause" type="number" min="0" max="1000" step="10" value="50"></div>
+    <div class="row"><label for="p-output">Output</label><select id="p-output"><option>DX7 MIDI Out</option><option>Loop back</option></select></div>
+
+    <h2>My banks</h2>
+    <p class="hint">2 .syx files added.</p>
+    <ul class="imports">
+      <li class="row"><span>rom1a.syx: 1 bank</span><button type="button" class="secondary">Remove</button></li>
+      <li class="row"><span>my-pads.syx: 1 bank</span><button type="button" class="secondary">Remove</button></li>
+    </ul>
+
+    <h2>History</h2>
+    <p class="hint">The history is empty.</p>
+    <button type="button" class="secondary" disabled>Clear the history</button>
+  </section>
+
+  <h2>Hardware and help pages</h2>
+  <p class="lead">One tap sends a fixed voice to the edit buffer of every instrument that is on. Nothing stored changes; memory protect stays on.</p>
+  <div class="row trial">
+    <label for="p-trial">Operator 1 coarse</label>
+    <input id="p-trial" type="range" min="0" max="31" value="1">
+    <output for="p-trial">1.00</output>
+  </div>
+  <dl class="setup">
+    <dt>Frequency</dt>
+    <dd><strong>coarse</strong> moves the ratio in whole steps and keeps fine; <strong>fine</strong> moves fine across 0 to 99 and keeps coarse.</dd>
+    <dt>Output level</dt>
+    <dd>0 to 99. On a carrier it sets that part's volume; on a modulator, how much it colours the operator it feeds.</dd>
+  </dl>
+
+  <h2>Details and tables</h2>
+  <details open>
+    <summary>Which browsers work</summary>
+    <p>Chrome and Edge on a computer or Android. <code>navigator.requestMIDIAccess</code> must be there.</p>
+  </details>
+  <table>
+    <thead><tr><th>Target</th><th>Message</th><th>Bytes</th></tr></thead>
+    <tbody>
+      <tr><td>DX7s</td><td>Voice edit buffer</td><td>163</td></tr>
+      <tr><td>TX816</td><td>Voice edit buffer</td><td>163</td></tr>
+    </tbody>
+  </table>
+</main>
+
+<div class="dock">
+<section id="drawer" class="drawer" aria-labelledby="drawer-title">
+  <div class="drawer-head">
+    <div class="drawer-names"><h2 id="drawer-title">GLASSDRIFT</h2></div>
+    <div class="drawer-buttons">
+      <button type="button" class="secondary">Reset</button>
+      <button type="button" class="secondary" id="close-drawer">Close</button>
+    </div>
+  </div>
+  <div class="drawer-body">
+    <p class="drawer-note">Changes go to the instruments' edit buffers only.</p>
+    <div>
+      <div class="voice-controls">
+        <div class="row control"><label for="p-alg">Algorithm</label><input id="p-alg" type="range" min="0" max="31" value="4"><output for="p-alg">5</output></div>
+        <div class="row control"><label for="p-fb">Feedback</label><input id="p-fb" type="range" min="0" max="7" value="6"><output for="p-fb">6</output></div>
+      </div>
+      <div class="operators" id="preview-operators"></div>
+    </div>
+  </div>
+</section>
+
+<nav class="bar" aria-label="Step through the current list">
+  <div class="now-row">
+    <button type="button" class="now">GLASSDRIFT (2026-10-28-glass slot 1)</button>
+    <button type="button" class="secondary edit" id="edit">Edit</button>
+  </div>
+  <div class="steps">
+    <button type="button" class="step" disabled>‹ Previous</button>
+    <button type="button" class="step">Next ›</button>
+  </div>
+</nav>
+</div>
+
+<script>
+  // The six operator blocks, as drawer.js builds them, for algorithm 5:
+  // operators 1, 3 and 5 are heard, 2, 4 and 6 modulate them.
+  const OPERATORS = [
+    { n: 1, role: "carrier", ratio: "1.00", ratioAt: 1, level: 99, setting: "coarse" },
+    { n: 2, role: "modulator", ratio: "3.00", ratioAt: 3, level: 72, setting: "coarse" },
+    { n: 3, role: "carrier", ratio: "2.00", ratioAt: 2, level: 88, setting: "fine" },
+    { n: 4, role: "modulator", ratio: "7.13", ratioAt: 7, level: 54, setting: "continuous" },
+    { n: 5, role: "carrier", ratio: "0.50", ratioAt: 0, level: 80, setting: "coarse" },
+    { n: 6, role: "modulator", ratio: "14.00", ratioAt: 14, level: 61, setting: "coarse" },
+  ];
+  function slider(id, name, max, value, shown) {
+    const row = document.createElement("div");
+    row.className = "row control";
+    row.innerHTML = `<label for="${id}">${name}</label><input id="${id}" type="range" min="0" max="${max}" value="${value}"><output for="${id}">${shown}</output>`;
+    const input = row.querySelector("input");
+    const output = row.querySelector("output");
+    if (shown === String(value)) input.addEventListener("input", () => { output.textContent = input.value; });
+    return row;
+  }
+  const blocks = OPERATORS.map(({ n, role, ratio, ratioAt, level, setting }) => {
+    const block = document.createElement("section");
+    block.className = "operator";
+    const head = document.createElement("h3");
+    head.textContent = `Operator ${n} · ${role}`;
+    const frequency = slider(`p-f${n}`, "frequency", 31, ratioAt, ratio);
+    const group = document.createElement("fieldset");
+    group.className = "frequency-setting";
+    group.innerHTML = `<legend class="visually-hidden">Operator ${n} frequency steps</legend>` +
+      ["coarse", "fine", "continuous"].map((name) =>
+        `<input type="radio" name="p-s${n}" id="p-s${n}-${name}"${name === setting ? " checked" : ""}><label for="p-s${n}-${name}">${name}</label>`).join("");
+    frequency.append(group);
+    block.append(head, frequency, slider(`p-l${n}`, "output level", 99, level, String(level)));
+    return block;
+  });
+  document.getElementById("preview-operators").append(...blocks);
+
+  // The Edit drawer, shown or hidden. On a wide screen it is a pane that
+  // starts at the status line's foot, as drawer.js places it in the app.
+  const drawer = document.getElementById("drawer");
+  const toggle = document.getElementById("toggle-drawer");
+  const status = document.getElementById("status");
+  function placeDrawer() {
+    const foot = Math.max(0, status.getBoundingClientRect().bottom);
+    document.documentElement.style.setProperty("--status-foot", `${foot}px`);
+  }
+  addEventListener("scroll", placeDrawer, { passive: true });
+  addEventListener("resize", placeDrawer);
+  function showDrawer(open) {
+    drawer.hidden = !open;
+    toggle.setAttribute("aria-pressed", String(open));
+    placeDrawer();
+  }
+  toggle.addEventListener("click", () => showDrawer(drawer.hidden));
+  placeDrawer();
+  document.getElementById("edit").addEventListener("click", () => showDrawer(drawer.hidden));
+  document.getElementById("close-drawer").addEventListener("click", () => showDrawer(false));
+</script>
+</body>
+</html>

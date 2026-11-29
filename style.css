@@ -1,40 +1,23 @@
 @import url("inter.css");
 
 /* The DX7's panel: the brown body, the cyan membrane keys, the pink Store
-   key, the grey-blue LCD and the cream legends. */
+   key, the grey-blue LCD and the cream legends. Dark only, like the
+   instrument, whatever the system's light or dark setting. */
 :root {
-  --bg: #f4f2ee;
-  --fg: #231c18;
-  --muted: #6b6159;
-  --line: #d9d3cb;
-  --panel: #ffffff;
+  --bg: #231c18;
+  --fg: #f1eee9;
+  --muted: #b0a59a;
+  --line: #43372f;
+  --panel: #2d241f;
   --accent: #10c3e2;
   --accent-fg: #231c18;
-  --accent-text: #087a8f;
+  --accent-text: #3fd3ec;
   --love: #ec9a9c;
   --love-fg: #231c18;
-  --lcd: #8d93ab;
-  --lcd-fg: #15131a;
-  --error: #c0281c;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #231c18;
-    --fg: #f1eee9;
-    --muted: #b0a59a;
-    --line: #43372f;
-    --panel: #2d241f;
-    --accent: #10c3e2;
-    --accent-fg: #231c18;
-    --accent-text: #3fd3ec;
-    --love: #ec9a9c;
-    --love-fg: #231c18;
-    --lcd: #7a809a;
-    --lcd-fg: #121016;
-    --error: #ff5a4a;
-  }
+  --lcd: #7a809a;
+  --lcd-fg: #121016;
+  --error: #ff5a4a;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -220,8 +203,6 @@ button.item.slot { grid-template-columns: 2.25rem 1fr; column-gap: 0.5rem; }
 .tier { display: inline-block; padding: 0 0.4rem; border-radius: 0.6rem; font-size: 0.75rem; font-weight: 600; vertical-align: 0.1em; }
 .tier-love { background: var(--accent); color: var(--accent-fg); }
 .tier-like { border: 1px solid var(--accent); color: var(--accent); }
-
-.settings { margin-top: 2rem; }
 
 /* The dock: the Edit drawer, when open, above the step bar, both fixed to
    the foot of the screen so the list and the status line stay in view. */
