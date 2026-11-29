@@ -45,7 +45,7 @@ function hexOf(bytes) {
 
 function send(voice, label, options) {
   if (!assembled) {
-    controls.showResult("Not sent: this page's message assembly does not match the core's messages.", true);
+    controls.showResult("Not sent: this page's messages don't match XD7's own.", true);
     return;
   }
   controls.send(voice, label, options);
@@ -53,7 +53,7 @@ function send(voice, label, options) {
 
 $("send-core").addEventListener("click", () => send(voices.core, "BRASS 1"));
 $("send-addendum-first").addEventListener("click", () =>
-  send(voices.addendum, "BRASS 1 +A, addendum first", { addendumFirst: true }));
+  send(voices.addendum, "BRASS 1 +A, extra settings first", { addendumFirst: true }));
 $("send-voice-first").addEventListener("click", () =>
   send(voices.addendum, "BRASS 1 +A, voice first", { addendumFirst: false }));
 
@@ -109,12 +109,11 @@ renderPanel();
 showSetupNotes($("setup-notes"));
 $("order-now").textContent = ADDENDUM_FIRST ? "first" : "after the voice";
 $("provenance").textContent =
-  `The fixed messages are made by the dx7 core: ${fixed.command}. ` +
-  (assembled
-    ? "This page's own assembly of them matches."
-    : "This page's own assembly of them does not match: sending is off.");
+  assembled
+    ? "Self-check passed: this page builds the same messages as XD7 itself."
+    : "Self-check failed: this page builds different messages from XD7 itself, so sending is off.";
 if (!assembled) {
-  controls.showResult("Sending is off: this page's message assembly does not match the core's messages.", true);
+  controls.showResult("Sending is off: this page's messages don't match XD7's own.", true);
   console.error("assembly mismatch", hexOf(voiceMessage(voices.core.voice, 1)), fixed.core.voice);
 }
 keepShell();
