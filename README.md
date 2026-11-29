@@ -1,15 +1,14 @@
-# dx7-voice-app
+# XD7 - Voice preview tool for DX7 mk1, DX7s, DX7 mk2 and TX816
 
 A web app that sends Yamaha DX7 voices over Web MIDI into an instrument's edit
-buffer: an original DX7, the DX7s, the DX7IID, the TX816, or Dexed. Browse a
+buffer for usditioning: an original DX7, the DX7s, the DX7IID, the TX816, or Dexed. Browse a
 voice library, tap a voice to send it, and edit it live with the controls.
 
 **Open it:** <https://danieltowers.github.io/dx7-voice-app/>
 
 - Use Chrome or Edge, on Android or a computer. Safari and every browser on an
   iPhone or iPad have no Web MIDI, so the app cannot send there.
-- Tap **Load the starter voices** for a small library of voices made by the
-  DX7 build agent.
+- Tap **Load the starter voices** for a small library of voices made for testing purposes.
 - Add your own voices by opening `.syx` files: 32-voice banks from a DX7, a
   cartridge archive or Dexed's Save cart. They go under **My banks** and stay
   on your device; nothing is uploaded.
