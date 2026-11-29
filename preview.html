@@ -78,8 +78,8 @@
     <label class="secondary file-button">Open .syx or library files</label>
   </div>
 
-  <h2>Status with an error</h2>
-  <p class="status">
+  <h2>Status with an error, tapped open</h2>
+  <p class="status open">
     <span class="error">Port: MIDI was refused. Allow it in the site settings, then ask again.</span><br>
     <span>Nothing sent yet.</span>
   </p>
@@ -158,12 +158,12 @@
 
 <nav class="bar" aria-label="Step through the current list">
   <div class="now-row">
-    <button type="button" class="now">GLASSDRIFT (2026-10-28-glass slot 1)</button>
+    <button type="button" class="now"><span class="now-name">GLASSDRIFT</span><span class="now-where">2026-10-28-glass · slot 1</span></button>
     <button type="button" class="secondary edit" id="edit">Edit</button>
   </div>
   <div class="steps">
-    <button type="button" class="step" disabled>‹ Previous</button>
-    <button type="button" class="step">Next ›</button>
+    <button type="button" class="step" aria-label="Previous voice" disabled>‹</button>
+    <button type="button" class="step" aria-label="Next voice">›</button>
   </div>
 </nav>
 </div>

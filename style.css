@@ -1,8 +1,17 @@
 @import url("inter.css");
 
 /* The DX7's panel: the brown body, the cyan membrane keys, the pink Store
-   key, the grey-blue LCD and the cream legends. Dark only, like the
-   instrument, whatever the system's light or dark setting. */
+   key, the grey-blue LCD, the red LEDs and the cream legends. Dark only,
+   like the instrument, whatever the system's light or dark setting.
+
+   Each colour has one job:
+     cyan    sends to the instruments: Previous, Next, Load, the sliders,
+             and the mark on the voice they hold
+     LED     a switch that is on (a lit red dot), or the LCD's error light
+     key     anything else to press: a grey key with a visible edge
+     cream   text, the selected part of a choice, and carriers in the
+             algorithm picture
+     pink    ratings: Love filled, Like outlined */
 :root {
   --bg: #231c18;
   --fg: #f1eee9;
@@ -10,10 +19,15 @@
   --line: #43372f;
   --panel: #2d241f;
   --card: #352b25;
-  --card-carrier: #1f6f7d;
+  --well: #1a1512;
+  --key: #3a3029;
+  --key-edge: #74645a;
+  --off-edge: #54463d;
+  --off-text: #7d7168;
   --accent: #10c3e2;
   --accent-fg: #231c18;
-  --accent-text: #3fd3ec;
+  --led: #ff3b2e;
+  --led-off: #4a2420;
   --love: #ec9a9c;
   --love-fg: #231c18;
   --lcd: #7a809a;
@@ -80,8 +94,8 @@ button.send {
 button.secondary, a.link-button {
   min-height: 2.75rem;
   padding: 0.5rem 1rem;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  border: 1px solid var(--key-edge);
+  background: var(--key);
   color: var(--fg);
 }
 
@@ -108,15 +122,15 @@ button:active, a.link-button:active { filter: brightness(0.9); }
 .target label:first-of-type { font-weight: 600; flex: 1 1 5rem; }
 .target .address-label { flex: 0 1 auto; color: var(--muted); font-size: 0.92rem; }
 
-input[type="checkbox"] { width: 1.6rem; height: 1.6rem; margin: 0; accent-color: var(--accent); }
+input[type="checkbox"] { width: 1.6rem; height: 1.6rem; margin: 0; accent-color: var(--fg); }
 
 input[type="number"], select {
   font: inherit;
   min-height: 2.75rem;
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--key-edge);
   border-radius: 8px;
-  background: var(--panel);
+  background: var(--well);
   color: var(--fg);
 }
 
@@ -159,7 +173,7 @@ label.file-button {
 }
 
 label.send.file-button { width: 100%; min-height: 3.5rem; padding: 0.75rem 1rem; background: var(--accent); color: var(--accent-fg); font-weight: 600; }
-label.secondary.file-button { min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+label.secondary.file-button { min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--key-edge); background: var(--key); color: var(--fg); }
 
 /* Room below the list for the dock (its height set by main.js), so the last
    rows can scroll clear of it. */
@@ -203,8 +217,6 @@ button.item.slot { grid-template-columns: 2.25rem 1fr; column-gap: 0.5rem; }
 .slot.current { background: var(--panel); box-shadow: inset 4px 0 0 var(--accent); }
 
 .tier { display: inline-block; padding: 0 0.4rem; border-radius: 0.6rem; font-size: 0.75rem; font-weight: 600; vertical-align: 0.1em; }
-.tier-love { background: var(--accent); color: var(--accent-fg); }
-.tier-like { border: 1px solid var(--accent); color: var(--accent); }
 
 /* The dock: the Edit drawer, when open, above the step bar, both fixed to
    the foot of the screen so the list and the status line stay in view. */
@@ -214,13 +226,21 @@ button.item.slot { grid-template-columns: 2.25rem 1fr; column-gap: 0.5rem; }
   z-index: 2;
 }
 
+/* The step bar: one row. The voice's name, with its bank and slot below,
+   then Edit, then Previous and Next as a pair of square keys under the
+   right thumb, like the DX7's -1 and +1 keys. */
 .bar {
-  padding: 0.5rem 16px calc(0.5rem + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem max(16px, calc((100% - 40rem) / 2)) calc(0.5rem + env(safe-area-inset-bottom));
   background: var(--panel);
   border-top: 1px solid var(--line);
 }
+.now-row, .steps { display: contents; }
 
-.bar > *, .drawer > * { max-width: 40rem; margin-inline: auto; }
+.drawer > * { max-width: 40rem; margin-inline: auto; }
 
 /* The drawer takes at most about three fifths of the screen's height, so
    the list and the status line stay in view above it. Its head (the name
@@ -250,69 +270,72 @@ button.item.slot { grid-template-columns: 2.25rem 1fr; column-gap: 0.5rem; }
 
 /* The algorithm's picture (algorithm-diagram.js): one square for every
    algorithm, so it keeps its size as the algorithm changes. Carriers are
-   cyan keys on the output line; modulators are outlined; feedback dashed. */
+   filled cream on the output line; modulators are outlined; feedback dashed. */
 .algorithm-picture { display: flex; justify-content: center; padding: 0.5rem 0; border-bottom: 1px solid var(--line); }
 .algorithm-picture svg { width: min(11rem, 100%); height: auto; display: block; }
 svg.algorithm text { font: 600 11px "Inter", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
 svg.algorithm .op rect { stroke-width: 1.6; }
-svg.algorithm .op.carrier rect { fill: var(--accent); stroke: var(--accent); }
-svg.algorithm .op.carrier text { fill: var(--accent-fg); }
+svg.algorithm .op.carrier rect { fill: var(--fg); stroke: var(--fg); }
+svg.algorithm .op.carrier text { fill: var(--bg); }
 svg.algorithm .op.modulator rect { fill: var(--bg); stroke: var(--fg); }
 svg.algorithm .op.modulator text { fill: var(--fg); }
 svg.algorithm .wire { fill: none; stroke: var(--fg); stroke-width: 1.4; }
-svg.algorithm .bus { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+svg.algorithm .bus { fill: none; stroke: var(--fg); stroke-width: 1.6; }
 svg.algorithm .feedback { fill: none; stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 3 2; }
 
 /* An operator's card: its number marked as in the picture and its role,
    then its frequency slider with the value beside the name and the settings
-   below, then its output level. A carrier's card is edged in cyan. */
+   below, then its output level. A carrier's mark is filled, as in the picture. */
 .operators { display: grid; gap: 0.75rem; padding-top: 0.75rem; }
 .operator { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 0.5rem 0.75rem 0; min-width: 0; }
-.operator.carrier { border-color: var(--card-carrier); }
 .operator h3 { margin: 0.25rem 0 0; display: flex; align-items: center; gap: 0.5rem; }
 .operator-mark { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.25rem; border-radius: 2px; font-size: 0.8rem; font-weight: 700; }
-.operator.carrier .operator-mark { background: var(--accent); color: var(--accent-fg); }
+.operator.carrier .operator-mark { background: var(--fg); color: var(--bg); }
 .operator.modulator .operator-mark { box-shadow: inset 0 0 0 1.6px var(--fg); }
 .operator-role { font-weight: 400; color: var(--muted); }
 .operator .row { padding-bottom: 0.25rem; }
 .operator .row:last-child { border-bottom: 0; }
 .frequency-setting { order: 2; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.25rem; margin: 0; padding: 0; border: 0; }
-.frequency-setting input[type="radio"] { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--accent); }
+.frequency-setting input[type="radio"] { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--fg); }
 .frequency-setting label { flex: none; min-height: 2.75rem; display: inline-flex; align-items: center; padding-right: 0.75rem; }
 
-.now-row { display: flex; align-items: center; gap: 0.5rem; }
 button.edit { flex: none; }
 
 button.now {
   display: block;
-  flex: 1 1 auto;
   min-width: 0;
   width: 100%;
-  min-height: 2.5rem;
-  padding: 0.25rem 0;
+  min-height: 2.75rem;
+  padding: 0.15rem 0.25rem;
   border: 0;
   background: transparent;
   color: var(--fg);
-  font-weight: 600;
   text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
+.now-name, .now-where { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now-name { font-weight: 600; }
+.now-where { color: var(--muted); font-size: 0.8rem; }
 
 button.now:disabled { cursor: default; }
-.steps { display: flex; gap: 0.5rem; }
 
 button.step {
-  flex: 1 1 0;
-  min-height: 3.5rem;
+  width: 3.25rem;
+  height: 3rem;
+  padding: 0;
   border: 0;
   background: var(--accent);
   color: var(--accent-fg);
+  font-size: 1.6rem;
   font-weight: 600;
+  line-height: 1;
 }
 
-button.step:disabled { background: var(--line); color: var(--muted); cursor: default; }
+button.step:disabled, button.send:disabled, button.secondary:disabled {
+  background: transparent;
+  border: 1px dashed var(--off-edge);
+  color: var(--off-text);
+  cursor: default;
+}
 
 /* The library page's head, filter bar and setup view. */
 
@@ -327,21 +350,22 @@ button.step:disabled { background: var(--line); color: var(--muted); cursor: def
   min-height: 2.75rem;
   padding: 0.25rem 0.75rem;
   font: inherit;
-  border: 1px solid var(--line);
+  border: 1px solid var(--key-edge);
   border-radius: 10px;
-  background: var(--panel);
+  background: var(--well);
   color: var(--fg);
 }
 .filter-buttons { display: flex; gap: 0.5rem; flex: 1 1 auto; }
 .filter-buttons button { flex: 1 1 0; white-space: nowrap; }
-button.toggle[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
-button.secondary:disabled { color: var(--muted); cursor: default; }
+button.toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+button.toggle::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--led-off); }
+button.toggle[aria-pressed="true"] { border-color: var(--fg); font-weight: 600; }
+button.toggle[aria-pressed="true"]::before { background: var(--led); box-shadow: 0 0 6px 1px rgb(255 59 46 / 0.7); }
 
 button.more { width: 100%; margin-top: 0.75rem; }
 #setup h2:first-child { margin-top: 1rem; }
 
 .head-buttons { display: flex; gap: 0.5rem; }
-button.send:disabled { background: var(--line); color: var(--muted); cursor: default; }
 
 /* A wide screen (a tablet, a phone on its side, a desktop window), chosen by
    the width alone: every page takes the full width. On the library page the
@@ -367,10 +391,8 @@ button.send:disabled { background: var(--line); color: var(--muted); cursor: def
      sticks at the top. */
   .library-page:has(#drawer:not([hidden])) .status { margin-right: calc(-16px - var(--pane-width)); }
 
-  .bar > *, .drawer > * { max-width: none; margin-inline: 0; }
-  .bar { display: flex; align-items: center; gap: 0.75rem; }
-  .now-row { flex: 1 1 50%; min-width: 0; }
-  .steps { flex: 1 1 50%; }
+  .drawer > * { max-width: none; margin-inline: 0; }
+  .bar { padding-inline: 16px; }
 
   .drawer {
     position: fixed;
@@ -404,13 +426,22 @@ button.send:disabled { background: var(--line); color: var(--muted); cursor: def
 }
 
 /* The DX7's panel in the details. Keys are near-square, like its membrane
-   switches; the status line is its LCD; a slot's number is one of the 1 to
-   32 voice keys; a loved voice takes the pink of the Store key. */
+   switches. The status line is its LCD: each message one line in the LCD's
+   dark ink, cut short with an ellipsis until a tap opens it in full; an
+   error lights a red LED before its line rather than turning the text red.
+   A slot's number is a plain label. Ratings are pink, like the Store key. */
 button, a.link-button, label.file-button, details, .filters input[type="search"], input[type="number"], select { border-radius: 4px; }
-.status { background: var(--lcd); color: var(--lcd-fg); border-block: 0; }
-.status .error { color: #7a0d06; }
-.slot-number { align-self: center; background: var(--accent); color: var(--accent-fg); border-radius: 3px; font-weight: 600; font-size: 0.85rem; text-align: center; padding: 0.1rem 0; }
-.slot.unsendable .slot-number { background: var(--line); color: var(--muted); }
+.status { background: var(--lcd); color: var(--lcd-fg); border-block: 0; padding-block: 0.45rem; cursor: pointer;
+  font-size: 0.9rem; line-height: 1.5; }
+.status br { display: none; }
+.status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.status.open > span { white-space: normal; }
+.status:focus-visible { outline: 2px solid var(--fg); outline-offset: -3px; }
+.status .error { color: var(--lcd-fg); font-weight: 600; }
+.status .error::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: 0.5rem; border-radius: 50%;
+  background: var(--led); box-shadow: 0 0 6px 1px rgb(255 59 46 / 0.75); vertical-align: 0.05em; }
+.slot-number { align-self: center; font-weight: 600; font-size: 0.9rem; }
+.slot.unsendable .slot-number { color: var(--off-text); }
 .tier-love { background: var(--love); color: var(--love-fg); }
-.tier-like { border-color: var(--accent-text); color: var(--accent-text); }
-a { color: var(--accent-text); }
+.tier-like { border: 1px solid var(--love); color: var(--love); }
+a { color: var(--fg); text-underline-offset: 0.15em; }

@@ -3,6 +3,9 @@
 // reports on the status line, and a parameter change that reports only when
 // it fails. A page provides elements with these ids:
 //
+//   status                      the status line, the panel's LCD: each line cut
+//                               to one with an ellipsis (style.css) until a tap
+//                               or Enter opens it in full, and again closes it
 //   port-line, result-line      the two lines of the status line
 //   output-row, output          the chooser row (shown with two or more outputs)
 //   retry-row, retry            "ask for MIDI again", shown when MIDI was refused
@@ -24,6 +27,18 @@ export function createControls() {
   let access = null;
   let output = null;
   let warnedStorage = false;
+
+  // The status line opens to show its messages in full, and closes again. A
+  // screen reader reads them in full either way: the cut is only drawn.
+  const status = $("status");
+  status.tabIndex = 0;
+  const openOrClose = () => status.classList.toggle("open");
+  status.addEventListener("click", openOrClose);
+  status.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    openOrClose();
+  });
 
   function showPort(text, isError = false) {
     $("port-line").textContent = text;

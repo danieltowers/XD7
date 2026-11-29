@@ -438,10 +438,10 @@ function markCurrent(scroll = false) {
   }
   const entry = current.entry;
   if (entry && library) {
-    $("now").textContent = labelOf(entry);
+    showNow(entry);
     $("now").disabled = showing;
   } else {
-    $("now").textContent = "Nothing chosen yet";
+    showNow(null);
     $("now").disabled = true;
   }
   $("prev").disabled = !library || !current.canStep(-1, library);
@@ -469,6 +469,23 @@ function revealRow(row) {
 
 // "BRASS 1 (ROM1A slot 1)": the name as published (runs of spaces as one,
 // as a page shows them) and where.
+// The step bar's voice: its name, and below it its bank and slot, each cut
+// short with an ellipsis rather than wrapping (style.css).
+function showNow(entry) {
+  const name = document.createElement("span");
+  name.className = "now-name";
+  const where = document.createElement("span");
+  where.className = "now-where";
+  if (entry) {
+    const slot = library.slot(entry.bank, entry.slot);
+    name.textContent = (slot.name || "(no name)").replace(/\s+/g, " ");
+    where.textContent = `${library.banks[entry.bank].name} · slot ${slot.number}`;
+  } else {
+    name.textContent = "Nothing chosen yet";
+  }
+  $("now").replaceChildren(name, where);
+}
+
 function labelOf(entry) {
   const slot = library.slot(entry.bank, entry.slot);
   const name = (slot.name || "(no name)").replace(/\s+/g, " ");
