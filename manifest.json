@@ -1,5 +1,5 @@
 {
-  "name": "XD7 - voice auditioning tool",
+  "name": "XD7 - voice auditioning tool for DX7, DX7II and TX816",
   "short_name": "XD7",
   "description": "Send a DX7 voice from the library to the instruments' edit buffers.",
   "lang": "en-GB",
