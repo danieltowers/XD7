@@ -1,26 +1,32 @@
-# XD7 - Voice preview tool for DX7 mk1, DX7s, DX7 mk2 and TX816
+# XD7 – voice auditioning tool for DX7, DX7II and TX816
 
-A web app that sends Yamaha DX7 voices over Web MIDI into an instrument's edit
-buffer for usditioning: an original DX7, the DX7s, the DX7IID, the TX816, or Dexed. Browse a
-voice library, tap a voice to send it, and edit it live with the controls.
+XD7 is a web app for auditioning Yamaha DX7 voices on real instruments. Browse
+a voice library, tap a voice to load it into your instrument ready to play,
+then shape it live with the edit controls. It works with an original DX7, the
+DX7s, the DX7IID, the TX816 and Dexed.
 
 **Open it:** <https://danieltowers.github.io/dx7-voice-app/>
 
-- Use Chrome or Edge, on Android or a computer. Safari and every browser on an
-  iPhone or iPad have no Web MIDI, so the app cannot send there.
-- Tap **Load the starter voices** for a small library of voices made for testing purposes.
-- Add your own voices by opening `.syx` files: 32-voice banks from a DX7, a
-  cartridge archive or Dexed's Save cart. They go under **My banks** and stay
-  on your device; nothing is uploaded.
-- **Help** in the app has the setup for each instrument. The
-  [hardware page](https://danieltowers.github.io/dx7-voice-app/hardware.html)
-  sends one fixed voice, to check the connection.
+- Use Chrome or Edge, on Android or a computer. Safari has no Web MIDI, and nor
+  does any browser on an iPhone or iPad, so XD7 can't send from them.
+- Tap **Load the starter voices** for a small set of test voices.
+- To add your own voices, open `.syx` files: single voices, or 32-voice banks
+  from a DX7, a cartridge archive or Dexed's Save cart. They appear under
+  **My banks** and stay on your device. Nothing is uploaded.
+- **Help** in the app explains how to set up each instrument. The
+  [hardware check](https://danieltowers.github.io/dx7-voice-app/hardware.html)
+  sends one fixed voice so you can test the connection.
 
-Install it from the browser's menu (Add to home screen, or Install app) and it
-works offline. Edits live only in the instrument's edit buffer: nothing stored
-on an instrument is changed.
+XD7 sends each voice into the instrument's edit buffer, so nothing stored on
+the instrument changes and you can leave memory protect on. Install it from the
+browser's menu (Add to home screen, or Install app) and it works offline.
 
-This repository holds the published app only; it is built and published from
+The DX7s and DX7IID have extra voice settings, such as unison and pitch bend
+range, that XD7 can send but nobody has tested yet. If you own one, the
+hardware check shows how to try them. Please report what happens as a
+[GitHub issue](https://github.com/danieltowers/dx7-voice-app/issues).
+
+This repository holds the published app only. It's built and published from
 the `dx7-sound-builder-agent` project.
 
 ## The voice library file

@@ -173,7 +173,7 @@ export async function sendVoice(output, voice, settings, options) {
 
 async function sendNow(output, plan, pauseMs) {
   if (!output) throw new SendError("No MIDI output is chosen.");
-  if (plan.length === 0) throw new SendError("No target is on: turn on at least one target.");
+  if (plan.length === 0) throw new SendError("No instrument is switched on. Switch at least one on.");
   for (const [i, step] of plan.entries()) {
     if (output.state === "disconnected") throw new SendError(gone(output));
     try {
@@ -181,7 +181,7 @@ async function sendNow(output, plan, pauseMs) {
     } catch (e) {
       throw new SendError(
         e?.name === "InvalidAccessError"
-          ? "Chrome refused System Exclusive on this port. Allow MIDI for this site and reload."
+          ? "The browser refused System Exclusive on this port. Allow MIDI for this site, then reload."
           : e?.name === "InvalidStateError" ? gone(output) : `The send failed: ${e?.message ?? e}`,
       );
     }
@@ -191,7 +191,7 @@ async function sendNow(output, plan, pauseMs) {
 }
 
 function gone(output) {
-  return `The MIDI output "${output.name}" is gone. Check the cable and the OTG adapter.`;
+  return `The MIDI output "${output.name}" has gone. Check that your MIDI interface is still plugged in.`;
 }
 
 function sleep(ms) {
@@ -201,16 +201,16 @@ function sleep(ms) {
 // Web MIDI with System Exclusive. Chrome asks once per site and remembers.
 export async function openMidi() {
   if (!window.isSecureContext) {
-    throw new SendError("This page is not on https, so Chrome offers no MIDI. Open it from its https address.");
+    throw new SendError("This page isn't on https, so the browser offers no MIDI. Open it from its https address.");
   }
   if (!navigator.requestMIDIAccess) {
-    throw new SendError("This browser has no Web MIDI. Use Chrome on the phone.");
+    throw new SendError("This browser has no Web MIDI. Use Chrome or Edge, on Android or a computer.");
   }
   try {
     return await navigator.requestMIDIAccess({ sysex: true });
   } catch (e) {
     if (e?.name === "SecurityError" || e?.name === "NotAllowedError") {
-      throw new SendError("MIDI with System Exclusive was not allowed. Allow MIDI for this site in Chrome's site settings, then reload.");
+      throw new SendError("MIDI with System Exclusive wasn't allowed. Allow MIDI for this site in the browser's site settings, then reload.");
     }
     throw new SendError(`MIDI could not be opened: ${e?.message ?? e}`);
   }
@@ -233,6 +233,6 @@ export function chooseOutput(outputs, rememberedName) {
 // What the status line says about the ports when no output is in use.
 export function noOutputMessage(outputs) {
   return outputs.length === 0
-    ? "No MIDI output. Plug in the USB-MIDI cable through the OTG adapter."
+    ? "No MIDI output found. Plug in your MIDI interface."
     : "Choose a MIDI output.";
 }

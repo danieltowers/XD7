@@ -538,7 +538,7 @@ function labelOf(entry) {
 function sendCurrent({ reset = false } = {}) {
   const entry = current.entry;
   if (!library) {
-    controls.showResult("Not sent: no library is loaded. Open the library file first.", true);
+    controls.showResult("Not sent: no voices are loaded. Load the starter voices or open a .syx file first.", true);
     return;
   }
   if (!entry) return;

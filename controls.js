@@ -61,7 +61,7 @@ export function createControls() {
     settings = normalise(settings);
     if (!saveSettings(settings) && !warnedStorage) {
       warnedStorage = true;
-      showResult("Settings cannot be remembered in this browser (storage is blocked); they last until the page closes.", true);
+      showResult("This browser blocks storage, so your settings last only until you close the page.", true);
     }
   }
 
@@ -118,7 +118,7 @@ export function createControls() {
 
   // MIDI is asked for on first use: the first send (or "ask for MIDI
   // again"), not when the page opens. Until then the status line says so.
-  showPort("Port: MIDI is asked for on the first send; allow it if Chrome asks.");
+  showPort("Port: XD7 asks for MIDI on the first send. Allow it when the browser asks.");
   let opening = null;
 
   function openOnce() {
@@ -128,7 +128,7 @@ export function createControls() {
 
   async function connect() {
     $("retry").hidden = true;
-    showPort("Port: asking for MIDI. Allow it if Chrome asks.");
+    showPort("Port: asking for MIDI. Allow it when the browser asks.");
     try {
       access = await openMidi();
     } catch (e) {
