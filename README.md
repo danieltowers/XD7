@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/xd7-logo.svg" alt="XD7" width="640"></p>
+
 # XD7 – voice auditioning tool for DX7, DX7II and TX816
 
 XD7 is a web app for auditioning Yamaha DX7 voices on real instruments. Browse
