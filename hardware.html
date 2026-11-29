@@ -4,6 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>XD7 hardware check</title>
+  <meta name="description" content="Check that XD7 can reach your DX7s, DX7IID, TX816, original DX7 or Dexed by sending one fixed voice.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XD7">
+  <meta property="og:title" content="XD7 hardware check">
+  <meta property="og:description" content="Check that XD7 can reach your DX7s, DX7IID, TX816, original DX7 or Dexed by sending one fixed voice.">
+  <meta property="og:url" content="https://danieltowers.github.io/XD7/hardware.html">
+  <meta property="og:image" content="https://danieltowers.github.io/XD7/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The XD7 wordmark: voice auditioning tool for DX7, DX7II and TX816">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#231c18">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
@@ -64,7 +75,7 @@
     <button id="send-voice-first" type="button" class="send">Send BRASS 1 +A, voice first</button>
     <p class="hint">BRASS 1 +A should play in unison, thick and detuned, and the pitch bend wheel should bend a whole octave. The TX816, an original DX7 and Dexed have no extra settings, so they should play plain BRASS 1.</p>
     <p class="hint">For now XD7 sends the extra settings <strong id="order-now">first</strong>.</p>
-    <p class="hint">If you own a DX7s or DX7IID, please try both buttons and <a href="https://github.com/danieltowers/dx7-voice-app/issues">report what happened on GitHub</a>, even if it was 'nothing'.</p>
+    <p class="hint">If you own a DX7s or DX7IID, please try both buttons and <a href="https://github.com/danieltowers/XD7/issues">report what happened on GitHub</a>, even if it was 'nothing'.</p>
 
     <h3 id="panel-heading">What the panel should show after BRASS 1 +A</h3>
     <p class="hint">On the DX7s and DX7IID. A value under the wrong parameter, or one that's missing, is worth reporting too.</p>
@@ -80,7 +91,7 @@
       <li>Chrome or Edge asks once for permission to control MIDI devices. Allow it, or tap Retry on the status line if you said no.</li>
       <li>Check the instrument against its setup above. A DX7s or DX7IID with Exclusive off, or set to a different device number, ignores the voice without any warning.</li>
       <li>If the display still doesn't change, raise the pause above its usual 150 ms and send again. Some USB-MIDI interfaces need a longer gap.</li>
-      <li>Still stuck? <a href="https://github.com/danieltowers/dx7-voice-app/issues">Report it on GitHub</a> with your instrument, browser and MIDI interface.</li>
+      <li>Still stuck? <a href="https://github.com/danieltowers/XD7/issues">Report it on GitHub</a> with your instrument, browser and MIDI interface.</li>
     </ul>
   </section>
 

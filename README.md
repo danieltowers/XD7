@@ -24,12 +24,14 @@ the instrument changes and you can leave memory protect on. Install it from the
 browser's menu (Add to home screen, or Install app) and it works offline.
 
 The DX7s and DX7IID have extra voice settings, such as unison and pitch bend
-range, that XD7 can send but nobody has tested yet. If you own one, the
-hardware check shows how to try them. Please report what happens as a
-[GitHub issue](https://github.com/danieltowers/dx7-voice-app/issues).
+range, that XD7 can send but this hasn't been tested yet.
 
 This repository holds the published app only. It's built and published from
 the `dx7-sound-builder-agent` project.
+
+XD7 is an independent project. It isn't made, endorsed or supported by Yamaha
+Corporation. Yamaha's product names appear only to say which instruments XD7
+works with.
 
 ## The voice library file
 
