@@ -7,7 +7,9 @@ a voice library, tap a voice to load it into your instrument ready to play,
 then shape it live with the edit controls. It works with an original DX7, the
 DX7s, the DX7IID, the TX816 and Dexed.
 
-**Open it:** <https://danieltowers.github.io/dx7-voice-app/>
+<p align="center"><img src="docs/xd7-with-a-dx7.jpg" alt="XD7 on an Android tablet above the synth, with GUITAR 1 just sent to it and shown on the synth's display" width="800"></p>
+
+**Open it:** <https://danieltowers.github.io/XD7/>
 
 - Use Chrome or Edge, on Android or a computer. Safari has no Web MIDI, and nor
   does any browser on an iPhone or iPad, so XD7 can't send from them.
@@ -16,8 +18,10 @@ DX7s, the DX7IID, the TX816 and Dexed.
   from a DX7, a cartridge archive or Dexed's Save cart. They appear under
   **My banks** and stay on your device. Nothing is uploaded.
 - **Help** in the app explains how to set up each instrument. The
-  [hardware check](https://danieltowers.github.io/dx7-voice-app/hardware.html)
+  [hardware check](https://danieltowers.github.io/XD7/hardware.html)
   sends one fixed voice so you can test the connection.
+
+<p align="center"><img src="docs/xd7-demo.gif" alt="XD7 on a tablet: opening a bank, sending voices, and editing the algorithm and operators live" width="800"></p>
 
 XD7 sends each voice into the instrument's edit buffer, so nothing stored on
 the instrument changes and you can leave memory protect on. Install it from the
