@@ -144,7 +144,9 @@
   </div>
   <div class="drawer-body">
     <p class="drawer-note">Changes go to the instruments' edit buffers only.</p>
-    <div>
+    <div id="drawer-controls">
+      <!-- Algorithm 5 as algorithm-diagram.js draws it (algorithmSvg(4)); redraw it here when that changes. -->
+      <div class="algorithm-picture"><svg class="algorithm" viewBox="0 0 228 228" role="img" aria-label="Algorithm 5: operators 1, 3, 5 heard"><g transform="translate(51 56)"><path class="wire" d="M29 46.5 V77.5"/><path class="wire" d="M63 46.5 V77.5"/><path class="wire" d="M97 46.5 V77.5"/><path class="bus" d="M29 94.5 V110"/><path class="bus" d="M63 94.5 V110"/><path class="bus" d="M97 94.5 V110"/><path class="bus" d="M29 110 H97"/><path class="feedback" d="M97 46.5 V50.5 H114 V23.5 H97 V29.5"/><g class="op carrier"><rect x="18" y="77.5" width="22" height="17" rx="2"/><text x="29" y="86.5">1</text></g><g class="op modulator"><rect x="18" y="29.5" width="22" height="17" rx="2"/><text x="29" y="38.5">2</text></g><g class="op carrier"><rect x="52" y="77.5" width="22" height="17" rx="2"/><text x="63" y="86.5">3</text></g><g class="op modulator"><rect x="52" y="29.5" width="22" height="17" rx="2"/><text x="63" y="38.5">4</text></g><g class="op carrier"><rect x="86" y="77.5" width="22" height="17" rx="2"/><text x="97" y="86.5">5</text></g><g class="op modulator"><rect x="86" y="29.5" width="22" height="17" rx="2"/><text x="97" y="38.5">6</text></g></g></svg></div>
       <div class="voice-controls">
         <div class="row control"><label for="p-alg">Algorithm</label><input id="p-alg" type="range" min="0" max="31" value="4"><output for="p-alg">5</output></div>
         <div class="row control"><label for="p-fb">Feedback</label><input id="p-fb" type="range" min="0" max="7" value="6"><output for="p-fb">6</output></div>
@@ -167,7 +169,7 @@
 </div>
 
 <script>
-  // The six operator blocks, as drawer.js builds them, for algorithm 5:
+  // The six operator cards, as drawer.js builds them, for algorithm 5:
   // operators 1, 3 and 5 are heard, 2, 4 and 6 modulate them.
   const OPERATORS = [
     { n: 1, role: "carrier", ratio: "1.00", ratioAt: 1, level: 99, setting: "coarse" },
@@ -188,9 +190,9 @@
   }
   const blocks = OPERATORS.map(({ n, role, ratio, ratioAt, level, setting }) => {
     const block = document.createElement("section");
-    block.className = "operator";
+    block.className = `operator ${role}`;
     const head = document.createElement("h3");
-    head.textContent = `Operator ${n} · ${role}`;
+    head.innerHTML = `<span class="operator-mark" aria-hidden="true">${n}</span>Operator ${n} <span class="operator-role">${role}</span>`;
     const frequency = slider(`p-f${n}`, "frequency", 31, ratioAt, ratio);
     const group = document.createElement("fieldset");
     group.className = "frequency-setting";

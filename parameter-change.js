@@ -272,10 +272,16 @@ export const ALGORITHM = byteControl("algorithm", ALGORITHM_PARAMETER, 1);
 // The feedback, 0 to 7.
 export const FEEDBACK = byteControl("feedback", FEEDBACK_PARAMETER);
 
+// The voice's algorithm as an index into algorithms.js's tables: 0 to 31 for
+// algorithms 1 to 32, as the voice stores it.
+export function algorithmIndex(voice) {
+  return voice[ALGORITHM_PARAMETER];
+}
+
 // Whether operator n (1 to 6) is a "carrier" or a "modulator" in the voice's
 // algorithm, as edited.
 export function operatorRole(n, voice) {
-  return CARRIERS[voice[ALGORITHM_PARAMETER]].includes(n) ? "carrier" : "modulator";
+  return CARRIERS[algorithmIndex(voice)].includes(n) ? "carrier" : "modulator";
 }
 
 // The drawer's controls: the voice's own, algorithm and feedback, then a

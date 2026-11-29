@@ -1,9 +1,11 @@
-// The library page's Edit drawer: a row for each of the voice's controls
-// (parameter-change.js, CONTROLS: algorithm and feedback), then a block for
-// each operator, 1 to 6 (OPERATORS), headed with its number and whether it is
-// a carrier or a modulator in the algorithm as edited, holding its frequency
-// slider with a radio group choosing the slider's setting, and its output
-// level slider; each slider is over the voice last sent as edited. Its
+// The library page's Edit drawer: a picture of the algorithm as edited
+// (algorithm-diagram.js), a row for each of the voice's controls
+// (parameter-change.js, CONTROLS: algorithm and feedback), then a card for
+// each operator, 1 to 6 (OPERATORS), headed with its number, marked as in the
+// picture, and whether it is a carrier or a modulator in that algorithm,
+// holding its frequency slider with a radio group choosing the slider's
+// setting, and its output level slider; each slider is over the voice last
+// sent as edited. Its
 // name line, Close and Reset stay in view while the controls scroll. A
 // move to a new position goes to the targets that are on as the parameter
 // changes it writes; the status line speaks only when one fails, and the
@@ -27,9 +29,10 @@
 // it again.
 
 import {
-  CONTROLS, FREQUENCY_SETTINGS, OPERATORS, frequencyControl, levelControl, operatorRole,
+  CONTROLS, FREQUENCY_SETTINGS, OPERATORS, algorithmIndex, frequencyControl, levelControl, operatorRole,
 } from "./parameter-change.js";
 import { UNSENDABLE } from "./library.js";
+import { algorithmSvg } from "./algorithm-diagram.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -195,17 +198,23 @@ export function createDrawer({ edit, controls, reset }) {
     return group;
   }
 
-  // An operator's block: headed with its number and its role in the
-  // algorithm as edited (drawn by show), holding its frequency slider and
-  // settings, then its output level slider.
+  // An operator's card: headed with its number, marked as in the picture,
+  // and its role in the algorithm as edited (both drawn by show), holding its
+  // frequency slider and settings, then its output level slider.
   function operatorBlock(n) {
     const block = document.createElement("section");
     block.className = "operator";
     block.setAttribute("aria-labelledby", `operator-${n}-name`);
     const head = document.createElement("h3");
     head.id = `operator-${n}-name`;
-    head.textContent = `Operator ${n}`;
-    heads.push({ n, head });
+    const mark = document.createElement("span");
+    mark.className = "operator-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = n;
+    const role = document.createElement("span");
+    role.className = "operator-role";
+    head.append(mark, `Operator ${n} `, role);
+    heads.push({ n, block, role });
     const frequency = sliderRow(() => frequencyControl(n, settings.get(n)), "frequency", `Operator ${n} `);
     frequency.append(settingGroup(n));
     const level = levelControl(n);
@@ -230,7 +239,11 @@ export function createDrawer({ edit, controls, reset }) {
 
   const rows = [];
   const heads = [];
-  $("drawer-controls").replaceChildren(voiceControls(), operatorBlocks());
+  // The algorithm's picture, redrawn only when the algorithm changes.
+  const picture = document.createElement("div");
+  picture.className = "algorithm-picture";
+  let pictured = null;
+  $("drawer-controls").replaceChildren(picture, voiceControls(), operatorBlocks());
 
   $("reset").addEventListener("click", () => {
     if (!edit.edited) return;
@@ -253,7 +266,17 @@ export function createDrawer({ edit, controls, reset }) {
     if (edit.canOpen) {
       for (const row of rows) showControl(row);
       const voice = edit.voice;
-      for (const { n, head } of heads) head.textContent = `Operator ${n} · ${operatorRole(n, voice)}`;
+      const algorithm = algorithmIndex(voice);
+      if (algorithm !== pictured) {
+        picture.innerHTML = algorithmSvg(algorithm);
+        pictured = algorithm;
+      }
+      for (const { n, block, role } of heads) {
+        const now = operatorRole(n, voice);
+        role.textContent = now;
+        block.classList.toggle("carrier", now === "carrier");
+        block.classList.toggle("modulator", now === "modulator");
+      }
     }
     $("reset").disabled = !edit.edited;
   }
