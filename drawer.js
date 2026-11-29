@@ -99,8 +99,8 @@ export class DrawerHistory {
 const DRAWER_NOTES = {
   none: "Nothing sent yet: send a voice to edit it.",
   unsendable: `This voice cannot be sent (${UNSENDABLE}), so it cannot be edited.`,
-  sending: "Sending the voice. The controls come on once it has gone out.",
-  failed: "The voice was not sent, so the controls are off: no instrument is known to hold it. The status line says why; send it again.",
+  sending: "Sending. The controls come on once the voice is out.",
+  failed: "Not sent, so the controls are off. The status line says why.",
   sent: "",
 };
 
@@ -223,11 +223,33 @@ export function createDrawer({ edit, controls, reset }) {
   }
 
   // The voice's own controls, algorithm and feedback, above the operators.
+  // Each has - and + keys beside its slider, which move it one step as the
+  // DX7's data entry keys do, so an exact algorithm is one tap away.
   function voiceControls() {
     const group = document.createElement("div");
     group.className = "voice-controls";
-    group.append(...CONTROLS.map((control) => sliderRow(() => control, control.name)));
+    group.append(...CONTROLS.map((control) => nudged(sliderRow(() => control, control.name), control.name)));
     return group;
+  }
+
+  function nudged(row, name) {
+    row.classList.add("nudged");
+    const entry = rows.at(-1);
+    const input = row.querySelector("input");
+    entry.nudges = [-1, 1].map((by) => {
+      const key = document.createElement("button");
+      key.type = "button";
+      key.className = "secondary nudge";
+      key.textContent = by < 0 ? "−" : "+";
+      key.setAttribute("aria-label", `${name} ${by < 0 ? "down" : "up"} one`);
+      key.addEventListener("click", () => {
+        input.value = String(Number(input.value) + by);
+        input.dispatchEvent(new Event("input"));
+      });
+      return { key, by };
+    });
+    row.append(...entry.nudges.map(({ key }) => key));
+    return row;
   }
 
   function operatorBlocks() {
@@ -283,13 +305,17 @@ export function createDrawer({ edit, controls, reset }) {
 
   // Every control is drawn from the voice as edited, so one that reads a
   // parameter another control wrote is always current.
-  function showControl({ controlNow, input, output }) {
+  function showControl({ controlNow, input, output, nudges = [] }) {
     const control = controlNow();
     const { min, max } = edit.span(control);
     input.min = min;
     input.max = max;
     input.value = edit.position(control);
     input.disabled = !edit.ready;
+    for (const { key, by } of nudges) {
+      const to = Number(input.value) + by;
+      key.disabled = !edit.ready || to < min || to > max;
+    }
     const label = edit.label(control);
     output.textContent = label;
     input.setAttribute("aria-valuetext", label);

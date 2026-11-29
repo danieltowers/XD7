@@ -36,7 +36,7 @@ export class Edit {
 
   // No current voice: nothing to edit, as before any send.
   clear() {
-    this.name = null; // the voice's name and slot, as the page shows it
+    this.name = null; // the voice's name, as the Edit drawer heads it
     this.data = null; // its 155 single-voice data bytes, as published
     this.status = "none";
     this.send = null;

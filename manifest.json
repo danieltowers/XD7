@@ -1,6 +1,6 @@
 {
-  "name": "DX7 voices",
-  "short_name": "DX7 voices",
+  "name": "XD7 - voice auditioning tool",
+  "short_name": "XD7",
   "description": "Send a DX7 voice from the library to the instruments' edit buffers.",
   "lang": "en-GB",
   "id": "./",

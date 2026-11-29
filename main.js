@@ -8,9 +8,9 @@
 // { level: "list", kind, key } for a list of slots (kind "bank": a bank, by
 // its key; "search" or "favourites": the filter's hits, by the search text;
 // "history": the voices sent, newest first).
-// The search box and the favourites toggle show the filter of the view on
-// screen; changing them replaces a filter view, or pushes one over a browsing
-// view. The current list (current-list.js) is separate: browsing elsewhere
+// The search box and the Show switch (All, Favourites, History) show the
+// filter of the view on screen; changing them replaces a filter view, or
+// pushes one over a browsing view. The current list (current-list.js) is separate: browsing elsewhere
 // leaves it, and next and previous still step through it.
 //
 // The Edit drawer (drawer.js) opens over the view on screen as a history
@@ -129,7 +129,7 @@ function folderName(origin, folder) {
   return folder || origin;
 }
 
-// The filter: the search box and the favourites toggle.
+// The filter: the search box and the Show switch's Favourites.
 
 function filterNow() {
   return { query: $("search").value, favourites: $("favourites").getAttribute("aria-pressed") === "true" };
@@ -141,6 +141,11 @@ function showFilter(v) {
   const filter = isFilterView(v) ? filterOf(v) : { query: "", favourites: false };
   if (normaliseName($("search").value) !== filter.query) $("search").value = filter.query;
   $("favourites").setAttribute("aria-pressed", String(filter.favourites));
+  $("show-all").setAttribute("aria-pressed", String(!filter.favourites && !isHistoryView(v)));
+}
+
+function isHistoryView(v) {
+  return v?.level === "list" && v.kind === "history";
 }
 
 let typing = null;
@@ -170,9 +175,28 @@ $("search").addEventListener("keydown", (e) => {
   applyFilter();
   $("search").blur();
 });
+// The Show switch: one of All, Favourites and History is on. All drops the
+// favourites filter, or leaves the history for where browsing was;
+// Favourites takes the history's place as the history takes its.
+$("show-all").addEventListener("click", () => {
+  if (!library) return;
+  if (isHistoryView(view())) {
+    if (depth() > 0) history.back();
+    else replace(ORIGINS);
+  } else if (filterNow().favourites) {
+    $("favourites").setAttribute("aria-pressed", "false");
+    applyFilter();
+  }
+});
 $("favourites").addEventListener("click", () => {
-  $("favourites").setAttribute("aria-pressed", String(!filterNow().favourites));
-  applyFilter();
+  if (!library || filterNow().favourites) return;
+  $("favourites").setAttribute("aria-pressed", "true");
+  if (isHistoryView(view())) {
+    clearTimeout(typing);
+    replace(listView(filterList(library, filterNow())));
+  } else {
+    applyFilter();
+  }
 });
 
 // Shuffle: a random slot that can be sent, from the filter's list when there
@@ -216,7 +240,7 @@ $("history").addEventListener("click", () => {
   if (!library) return;
   clearTimeout(typing);
   const v = listView(historyList(library));
-  if (view().level === "list" && view().kind === "history") return;
+  if (isHistoryView(view())) return;
   if (isFilterView(view())) replace(v);
   else go(v);
 });
@@ -251,7 +275,12 @@ function render(v) {
   $("filters").hidden = setup || !library;
   $("shuffle").disabled = !library;
   $("history").disabled = !library;
-  $("history").setAttribute("aria-pressed", String(v.level === "list" && v.kind === "history"));
+  $("history").setAttribute("aria-pressed", String(isHistoryView(v)));
+  $("show-all").disabled = !library;
+  $("favourites").disabled = !library;
+  // With no library there is nothing to step through.
+  $("prev").hidden = !library;
+  $("next").hidden = !library;
   $("to-setup").textContent = setup ? "Done" : "Setup";
   $("up").hidden = depth() === 0;
   $("empty").hidden = !!library;
@@ -345,6 +374,12 @@ function showList(list) {
 
 // What a list of each kind says: the line above its title, what it says when
 // it is empty, and each slot's detail line (a hit also says which bank it is in).
+// A slot's detail line in its bank's own list: the parts that only repeat
+// the bank's name, there in the heading above, left out.
+function withoutBankName(detail, bankName) {
+  return detail.split(" · ").filter((part) => part !== bankName).join(" · ");
+}
+
 const LISTS = {
   bank: {
     context: (list) => {
@@ -352,7 +387,7 @@ const LISTS = {
       return first ? [first.origin, first.folder].filter(Boolean).join(" › ") : "";
     },
     none: () => "This bank has no slots.",
-    detail: (_, slot) => slot.detail,
+    detail: (entry, slot) => withoutBankName(slot.detail, library.banks[entry.bank].name),
   },
   search: {
     context: (list) => `Search: ${plural(list.entries.length, "slot")}`,
@@ -478,7 +513,7 @@ function showNow(entry) {
   where.className = "now-where";
   if (entry) {
     const slot = library.slot(entry.bank, entry.slot);
-    name.textContent = (slot.name || "(no name)").replace(/\s+/g, " ");
+    name.textContent = nameOf(entry);
     where.textContent = `${library.banks[entry.bank].name} · slot ${slot.number}`;
   } else {
     name.textContent = "Nothing chosen yet";
@@ -486,10 +521,15 @@ function showNow(entry) {
   $("now").replaceChildren(name, where);
 }
 
+// The voice's name, as the step bar and the Edit drawer head it.
+function nameOf(entry) {
+  return (library.slot(entry.bank, entry.slot).name || "(no name)").replace(/\s+/g, " ");
+}
+
+// The voice's name with its bank and slot, as the status line reports it.
 function labelOf(entry) {
   const slot = library.slot(entry.bank, entry.slot);
-  const name = (slot.name || "(no name)").replace(/\s+/g, " ");
-  return `${name} (${library.banks[entry.bank].name} slot ${slot.number})`;
+  return `${nameOf(entry)} (${library.banks[entry.bank].name} slot ${slot.number})`;
 }
 
 // Send the current voice as published: a tap, next, previous, shuffle, or
@@ -507,7 +547,7 @@ function sendCurrent({ reset = false } = {}) {
   const label = labelOf(entry);
   const voice = library.sendableVoice(entry.bank, entry.slot);
   // Every send replaces the edit; the controls come on once it has gone out.
-  const sending = edit.begin(label, voice?.voice ?? null);
+  const sending = edit.begin(nameOf(entry), voice?.voice ?? null);
   drawer.show();
   if (!voice) {
     controls.showResult(`${label} not sent: ${UNSENDABLE}.`, true);

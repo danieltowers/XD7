@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#231c18">
   <meta name="robots" content="noindex">
-  <title>DX7 voices style preview</title>
+  <title>XD7 style preview</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -27,7 +27,7 @@
   </div>
 
   <div class="page-head">
-    <h1>DX7 voices</h1>
+    <h1><!-- The XD7 wordmark, as on the icon: hollow X and D, solid 7. --><svg class="wordmark" viewBox="-6 -6 516 112" role="img" aria-label="XD7"><defs><clipPath id="xd7-band"><rect x="-10" y="0" width="524" height="100"/></clipPath><clipPath id="xd7-inner"><rect x="-10" y="4.2" width="524" height="91.6"/></clipPath><mask id="xd7-hollow" maskUnits="userSpaceOnUse" x="-6" y="-6" width="516" height="112"><rect x="-6" y="-6" width="516" height="112" fill="#fff"/><g stroke="#000" stroke-width="8.6" fill="none"><g clip-path="url(#xd7-inner)"><line x1="-2.86" y1="-12" x2="187.86" y2="112"/><line x1="187.86" y1="-12" x2="-2.86" y2="112"/></g><path d="M205.5 8.5H312A41.5 41.5 0 0 1 312 91.5H205.5Z"/></g></mask></defs><g mask="url(#xd7-hollow)" stroke="currentColor" stroke-width="17" fill="none"><g clip-path="url(#xd7-band)"><line x1="-2.86" y1="-12" x2="187.86" y2="112"/><line x1="187.86" y1="-12" x2="-2.86" y2="112"/></g><path d="M205.5 8.5H312A41.5 41.5 0 0 1 312 91.5H205.5Z"/></g><polygon points="376,0 504,0 504,20 436.03,100 401.98,100 469.95,27 376,27" fill="currentColor"/></svg><span class="title-tagline"><span class="title-dash"> - </span>voice auditioning tool</span></h1>
     <div class="head-buttons">
       <a class="secondary link-button" href="help.html">Help</a>
       <button type="button" class="secondary">Setup</button>
@@ -42,8 +42,11 @@
   <div class="filters" role="search">
     <input type="search" placeholder="Search voice names" aria-label="Search voice names">
     <div class="filter-buttons">
-      <button type="button" class="secondary toggle" aria-pressed="true">Favourites</button>
-      <button type="button" class="secondary toggle" aria-pressed="false">History</button>
+      <div class="show-switch" role="group" aria-label="Show">
+        <button type="button" class="segment" aria-pressed="false">All</button>
+        <button type="button" class="segment" aria-pressed="true">Favourites</button>
+        <button type="button" class="segment" aria-pressed="false" disabled>History</button>
+      </div>
       <button type="button" class="secondary">Shuffle</button>
     </div>
   </div>
@@ -57,9 +60,9 @@
       </div>
     </div>
     <ol class="items">
-      <li><button type="button" class="item slot current"><span class="slot-number">1</span><span class="item-name">GLASSDRIFT <span class="tier tier-love">Love</span></span><span class="item-detail">dx7 build agent · 2026-10-28-glass · confirmed</span></button></li>
-      <li><button type="button" class="item slot"><span class="slot-number">2</span><span class="item-name">GLASSBELL <span class="tier tier-like">Like</span></span><span class="item-detail">dx7 build agent · 2026-10-28-glass · confirmed</span></button></li>
-      <li><button type="button" class="item slot"><span class="slot-number">3</span><span class="item-name">FROST KEYS</span><span class="item-detail">dx7 build agent · 2026-10-28-glass · tried</span></button></li>
+      <li><button type="button" class="item slot current"><span class="slot-number">1</span><span class="item-name">GLASSDRIFT <span class="tier tier-love">Love</span></span><span class="item-detail">dx7 build agent · confirmed</span></button></li>
+      <li><button type="button" class="item slot"><span class="slot-number">2</span><span class="item-name">GLASSBELL <span class="tier tier-like">Like</span></span><span class="item-detail">dx7 build agent · confirmed</span></button></li>
+      <li><button type="button" class="item slot"><span class="slot-number">3</span><span class="item-name">FROST KEYS</span><span class="item-detail">dx7 build agent · tried</span></button></li>
       <li><button type="button" class="item slot unsendable"><span class="slot-number">4</span><span class="item-name">(no name)</span><span class="item-detail">empty slot</span></button></li>
     </ol>
     <p><button type="button" class="secondary more">Showing 4 of 32. Show 28 more</button></p>
@@ -148,8 +151,8 @@
       <!-- Algorithm 5 as algorithm-diagram.js draws it (algorithmSvg(4)); redraw it here when that changes. -->
       <div class="algorithm-picture"><svg class="algorithm" viewBox="0 0 228 228" role="img" aria-label="Algorithm 5: operators 1, 3, 5 heard"><g transform="translate(51 56)"><path class="wire" d="M29 46.5 V77.5"/><path class="wire" d="M63 46.5 V77.5"/><path class="wire" d="M97 46.5 V77.5"/><path class="bus" d="M29 94.5 V110"/><path class="bus" d="M63 94.5 V110"/><path class="bus" d="M97 94.5 V110"/><path class="bus" d="M29 110 H97"/><path class="feedback" d="M97 46.5 V50.5 H114 V23.5 H97 V29.5"/><g class="op carrier"><rect x="18" y="77.5" width="22" height="17" rx="2"/><text x="29" y="86.5">1</text></g><g class="op modulator"><rect x="18" y="29.5" width="22" height="17" rx="2"/><text x="29" y="38.5">2</text></g><g class="op carrier"><rect x="52" y="77.5" width="22" height="17" rx="2"/><text x="63" y="86.5">3</text></g><g class="op modulator"><rect x="52" y="29.5" width="22" height="17" rx="2"/><text x="63" y="38.5">4</text></g><g class="op carrier"><rect x="86" y="77.5" width="22" height="17" rx="2"/><text x="97" y="86.5">5</text></g><g class="op modulator"><rect x="86" y="29.5" width="22" height="17" rx="2"/><text x="97" y="38.5">6</text></g></g></svg></div>
       <div class="voice-controls">
-        <div class="row control"><label for="p-alg">Algorithm</label><input id="p-alg" type="range" min="0" max="31" value="4"><output for="p-alg">5</output></div>
-        <div class="row control"><label for="p-fb">Feedback</label><input id="p-fb" type="range" min="0" max="7" value="6"><output for="p-fb">6</output></div>
+        <div class="row control nudged"><label for="p-alg">Algorithm</label><input id="p-alg" type="range" min="0" max="31" value="4"><output for="p-alg">5</output><button type="button" class="secondary nudge" aria-label="Algorithm down one">−</button><button type="button" class="secondary nudge" aria-label="Algorithm up one">+</button></div>
+        <div class="row control nudged"><label for="p-fb">Feedback</label><input id="p-fb" type="range" min="0" max="7" value="7"><output for="p-fb">7</output><button type="button" class="secondary nudge" aria-label="Feedback down one">−</button><button type="button" class="secondary nudge" aria-label="Feedback up one" disabled>+</button></div>
       </div>
       <div class="operators" id="preview-operators"></div>
     </div>

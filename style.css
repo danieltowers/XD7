@@ -267,6 +267,13 @@ button.item.slot { grid-template-columns: 2.25rem 1fr; column-gap: 0.5rem; }
 
 /* The voice's own controls, algorithm and feedback, above the operators. */
 .voice-controls { padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); }
+/* Algorithm and feedback: the name and value on top, then the slider with
+   its - and + keys on one line below it. */
+.control.nudged { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 0.5rem; }
+.control.nudged label { grid-column: 1 / 3; grid-row: 1; }
+.control.nudged output { grid-column: 3; grid-row: 1; justify-self: end; }
+.control.nudged input[type="range"] { grid-column: 1; grid-row: 2; }
+.nudge { grid-row: 2; min-width: 2.75rem; min-height: 2.5rem; padding: 0; font-size: 1.25rem; line-height: 1; }
 
 /* The algorithm's picture (algorithm-diagram.js): one square for every
    algorithm, so it keeps its size as the algorithm changes. Carriers are
@@ -341,6 +348,13 @@ button.step:disabled, button.send:disabled, button.secondary:disabled {
 
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
 .page-head h1 { margin: 0.25rem 0; }
+/* The app's name, the XD7 wordmark, then what it is in a lighter, smaller
+   line: below the wordmark on a phone, the dash only heard; beside it, dash
+   and all, on a wide screen. */
+.page-head h1 { line-height: 1.15; }
+.wordmark { display: block; height: 1.7rem; width: auto; margin-bottom: 0.2rem; color: var(--fg); }
+.title-tagline { display: block; font-size: 0.62em; font-weight: 500; color: var(--muted); }
+.title-dash { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: pre; }
 .page-head button { flex: none; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0.25rem; }
@@ -357,6 +371,13 @@ button.step:disabled, button.send:disabled, button.secondary:disabled {
 }
 .filter-buttons { display: flex; gap: 0.5rem; flex: 1 1 auto; }
 .filter-buttons button { flex: 1 1 0; white-space: nowrap; }
+/* The Show switch: All, Favourites and History as one control, the one on
+   filled cream. Shuffle, an action, stands apart as a grey key. */
+.show-switch { display: flex; flex: 3 1 auto; min-width: 0; border: 1px solid var(--key-edge); border-radius: 4px; overflow: hidden; }
+.show-switch .segment { flex: 1 1 auto; min-height: 2.75rem; padding: 0.5rem 0.6rem; border: 0; border-right: 1px solid var(--key-edge); border-radius: 0; background: var(--key); color: var(--fg); }
+.show-switch .segment:last-child { border-right: 0; }
+.show-switch .segment[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
+.show-switch .segment:disabled { color: var(--off-text); cursor: default; }
 button.toggle { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
 button.toggle::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--led-off); }
 button.toggle[aria-pressed="true"] { border-color: var(--fg); font-weight: 600; }
@@ -381,6 +402,10 @@ button.more { width: 100%; margin-top: 0.75rem; }
   :root { --pane-width: min(66vw, 100vw - 24rem, 64rem); }
 
   main { max-width: none; }
+  .page-head h1 { display: flex; align-items: center; gap: 0.6rem; }
+  .wordmark { margin-bottom: 0; }
+  .title-tagline { display: inline; }
+  .title-dash { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   /* A setting's row (a target and its address, the pause, the trial slider)
      keeps a usable length, so its name stays near its box. */
   main .row { max-width: 48rem; }
