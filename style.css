@@ -352,7 +352,9 @@ button.step:disabled, button.send:disabled, button.secondary:disabled {
    line: below the wordmark on a phone, beside it on a wide screen. */
 .page-head h1 { line-height: 1.15; }
 .wordmark { display: block; height: 1.7rem; width: auto; margin-bottom: 0.2rem; color: var(--fg); }
-.title-tagline { display: block; font-size: 0.62em; font-weight: 500; color: var(--muted); }
+.title-tagline { display: block; margin-top: 0.15rem; font-size: 0.5em; line-height: 1.35; font-weight: 500; color: var(--muted); }
+/* The narrowest phones, under 360 pixels: smaller still, so each line fits. */
+@media (max-width: 22.45rem) { .title-tagline { font-size: 0.44em; } }
 .page-head button { flex: none; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0.25rem; }
@@ -402,7 +404,7 @@ button.more { width: 100%; margin-top: 0.75rem; }
   main { max-width: none; }
   .page-head h1 { display: flex; align-items: center; gap: 0.6rem; }
   .wordmark { margin-bottom: 0; }
-  .title-tagline { display: inline; }
+  .title-tagline { display: inline; margin-top: 0; font-size: 0.62em; }
   /* A setting's row (a target and its address, the pause, the trial slider)
      keeps a usable length, so its name stays near its box. */
   main .row { max-width: 48rem; }
