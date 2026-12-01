@@ -37,6 +37,16 @@ XD7 is an independent project. It isn't made, endorsed or supported by Yamaha
 Corporation. Yamaha's product names appear only to say which instruments XD7
 works with.
 
+## Privacy
+
+XD7 collects no data. The voices you open, your favourites, your history and
+your settings are kept in your own browser and never leave it. XD7 has no
+accounts, no analytics and no advertising, and it sends nothing to any server.
+The only thing XD7 transmits is MIDI, to the instruments you connect.
+
+This applies to the website and to the browser extension alike. Questions:
+<https://github.com/danieltowers/XD7/issues>
+
 ## The voice library file
 
 This section is for developers. A library is one JSON file, written by
