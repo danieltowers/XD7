@@ -9,7 +9,7 @@ DX7s, the DX7IID, the TX816 and Dexed.
 
 <p align="center"><img src="docs/xd7-with-a-dx7.jpg" alt="XD7 on an Android tablet above the synth, with GUITAR 1 just sent to it and shown on the synth's display" width="800"></p>
 
-**Open it:** <https://danieltowers.github.io/XD7/>
+**Open it:** <https://app.xd7.danieltowers.com/>
 
 - Use Chrome or Edge, on Android or a computer. Safari has no Web MIDI, and nor
   does any browser on an iPhone or iPad, so XD7 can't send from them.
@@ -18,7 +18,7 @@ DX7s, the DX7IID, the TX816 and Dexed.
   from a DX7, a cartridge archive or Dexed's Save cart. They appear under
   **My banks** and stay on your device. Nothing is uploaded.
 - **Help** in the app explains how to set up each instrument. The
-  [hardware check](https://danieltowers.github.io/XD7/hardware.html)
+  [hardware check](https://app.xd7.danieltowers.com/hardware.html)
   sends one fixed voice so you can test the connection.
 
 <p align="center"><img src="docs/xd7-demo.gif" alt="XD7 on a tablet: opening a bank, sending voices, and editing the algorithm and operators live" width="800"></p>
@@ -44,7 +44,8 @@ your settings are kept in your own browser and never leave it. XD7 has no
 accounts, no analytics and no advertising, and it sends nothing to any server.
 The only thing XD7 transmits is MIDI, to the instruments you connect.
 
-This applies to the website and to the browser extension alike. Questions:
+This applies to the website, the browser extension and the Android app alike.
+Questions:
 <https://github.com/danieltowers/XD7/issues>
 
 ## The voice library file

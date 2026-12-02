@@ -15,7 +15,7 @@
 // straight from app/ while developing), it is fetched from the network first,
 // so an edit shows on reload, with the cache as the fallback offline.
 
-const SHELL_VERSION = "528ae5c371e0";
+const SHELL_VERSION = "e3c1d5a97f81";
 const PREFIX = "dx7-shell-";
 const CACHE = `${PREFIX}${SHELL_VERSION}`;
 const NETWORK_FIRST = SHELL_VERSION === "unpublished";
@@ -43,7 +43,7 @@ const SHELL = [
   "inter.woff2",
   "library.js",
   "main.js",
-  "manifest.json",
+  "manifest.webmanifest",
   "og-image.png",
   "parameter-change.js",
   "preview.html",

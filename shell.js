@@ -5,8 +5,13 @@
 // then reloads once to run the new shell. The library (IndexedDB) and the
 // settings and position (localStorage) are not touched: the page finds them
 // again as it starts.
+//
+// Packaged as a browser extension (scripts/package_extension.py) the shell's
+// files are in the package, so there is nothing to keep, and the browser
+// refuses a service worker there.
 
 export function keepShell() {
+  if (location.protocol === "chrome-extension:") return;
   if (!("serviceWorker" in navigator)) return;
   // A worker already in control means any new one is an update; with none,
   // this is the first install and the page already runs the current shell.
