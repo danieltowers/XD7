@@ -1,11 +1,12 @@
 // The library page's Edit drawer: a picture of the algorithm as edited
 // (algorithm-diagram.js), a row for each of the voice's controls
-// (parameter-change.js, CONTROLS: algorithm and feedback), then a card for
+// (parameter-change.js, CONTROLS: algorithm and feedback), its key mode and
+// unison detune depth, and the pitch EG's graph, then a card for
 // each operator, 1 to 6 (OPERATORS), headed with its number, marked as in the
 // picture, and whether it is a carrier or a modulator in that algorithm,
 // holding its frequency slider with a radio group choosing the slider's
-// setting, and its output level slider; each slider is over the voice last
-// sent as edited. Its
+// setting, its output level slider and its EG's graph; each control is over
+// the voice last sent as edited. Its
 // name line, Close and Reset stay in view while the controls scroll. A
 // move to a new position goes to the targets that are on as the parameter
 // changes it writes; the status line speaks only when one fails, and the
@@ -29,12 +30,26 @@
 // it again.
 
 import {
-  CONTROLS, FREQUENCY_SETTINGS, OPERATORS, algorithmIndex, frequencyControl, levelControl, operatorRole,
+  CONTROLS, FREQUENCY_SETTINGS, KEY_MODE, KEY_MODES, OPERATORS, PITCH_EG, UNISON_DETUNE, algorithmIndex,
+  frequencyControl, isUnison, levelControl, operatorEg, operatorRole,
 } from "./parameter-change.js";
+import { GRAPH_HEIGHT, GRAPH_WIDTH, dragged, egShape, levelY } from "./eg-graph.js";
 import { UNSENDABLE } from "./library.js";
 import { algorithmSvg } from "./algorithm-diagram.js";
 
 const $ = (id) => document.getElementById(id);
+
+// An SVG element with attrs, appended to parent when one is given.
+function svg(tag, attrs = {}, parent = null) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attrs)) element.setAttribute(name, value);
+  parent?.append(element);
+  return element;
+}
+
+// How near a node a touch on an EG graph must start to pick it, in the
+// graph's units.
+const PICK_WITHIN = 22;
 
 function visuallyHidden(text) {
   const span = document.createElement("span");
@@ -137,10 +152,24 @@ export function createDrawer({ edit, controls, reset }) {
   // it is open (across sends and closing the drawer), never stored.
   const settings = new Map(OPERATORS.map((n) => [n, "coarse"]));
 
+  // Move a control to position: the edit takes it, and when that is a move
+  // to send it goes to the targets; the drawer is drawn again either way.
+  function moveTo(control, position) {
+    const move = edit.set(control, position);
+    if (move) {
+      controls.change(move.writes, `${control.name} ${edit.label(control)}`).then((sent) => {
+        edit.settleMove(move, sent);
+        show();
+      });
+    }
+    show();
+  }
+
   // A slider row over the control controlNow() gives (it may change, as an
   // operator's setting does), named by name: its text, and any part only a
-  // screen reader needs.
-  function sliderRow(controlNow, name, hidden = "") {
+  // screen reader needs. off, when given, says whether the slider is off
+  // for the voice as edited although the controls may send.
+  function sliderRow(controlNow, name, hidden = "", off = () => false) {
     const row = document.createElement("div");
     row.className = "row control";
     const input = document.createElement("input");
@@ -154,19 +183,171 @@ export function createDrawer({ edit, controls, reset }) {
     const output = document.createElement("output");
     output.htmlFor = input.id;
     row.append(label, input, output);
-    input.addEventListener("input", () => {
-      const control = controlNow();
-      const move = edit.set(control, Number(input.value));
-      if (move) {
-        controls.change(move.writes, `${control.name} ${edit.label(control)}`).then((sent) => {
-          edit.settleMove(move, sent);
-          show();
-        });
-      }
-      show();
-    });
-    rows.push({ controlNow, input, output });
+    input.addEventListener("input", () => moveTo(controlNow(), Number(input.value)));
+    rows.push({ controlNow, input, output, off });
     return row;
+  }
+
+  // The key mode: a radio group of the DX7II's four, over KEY_MODE.
+  // Choosing one sends it.
+  function keyModeRow() {
+    const row = document.createElement("div");
+    row.className = "row control";
+    const name = document.createElement("span");
+    name.id = "key-mode-name";
+    name.textContent = KEY_MODE.name;
+    const group = document.createElement("fieldset");
+    group.className = "key-mode";
+    group.setAttribute("aria-labelledby", name.id);
+    KEY_MODES.forEach((mode, position) => {
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "key-mode";
+      radio.id = `key-mode-${position}`;
+      radio.addEventListener("change", () => moveTo(KEY_MODE, position));
+      const label = document.createElement("label");
+      label.htmlFor = radio.id;
+      label.textContent = mode;
+      group.append(radio, label);
+      keyModes.push(radio);
+    });
+    row.append(name, group);
+    return row;
+  }
+
+  // An EG graph (eg-graph.js) over an envelope generator's eight controls,
+  // eg (parameter-change.js, operatorEg and PITCH_EG): the envelope as a
+  // line with a node for each stage. One stage is picked, by a touch that
+  // starts near its node or by its key under the graph, which shows its
+  // rate and level; a drag anywhere on the graph then moves it, sideways
+  // its rate (right is slower) and up or down its level, so the finger need
+  // not cover the node, and the - and + keys move either one step. centre
+  // draws the pitch EG's line at level 50, no pitch change. The picture is
+  // hidden from a screen reader, which has the keys.
+  function egGraph(eg, { centre = false } = {}) {
+    let picked = 0;
+    const box = document.createElement("div");
+    box.className = "eg";
+    const head = document.createElement("div");
+    head.className = "eg-head";
+    const name = document.createElement("span");
+    name.textContent = eg.name;
+    const now = document.createElement("output");
+    head.append(name, now);
+
+    const picture = svg("svg", { class: "eg-graph", viewBox: `0 0 ${GRAPH_WIDTH} ${GRAPH_HEIGHT}`, "aria-hidden": "true" });
+    svg("line", { class: "eg-guide", x1: 0, x2: GRAPH_WIDTH, y1: levelY(0), y2: levelY(0) }, picture);
+    if (centre) {
+      svg("line", { class: "eg-guide", x1: 0, x2: GRAPH_WIDTH, y1: levelY(50), y2: levelY(50) }, picture);
+      svg("text", { x: GRAPH_WIDTH - 8, y: levelY(50) - 4, "text-anchor": "end" }, picture).textContent = "50, no pitch change";
+    }
+    const keyOff = svg("line", { class: "eg-key-off", y1: levelY(99), y2: levelY(0) }, picture);
+    const keyOffName = svg("text", { y: GRAPH_HEIGHT - 10, "text-anchor": "middle" }, picture);
+    keyOffName.textContent = "key off";
+    const line = svg("polyline", { class: "eg-line" }, picture);
+    const nodes = eg.rates.map((_, i) => {
+      const node = svg("g", { class: "eg-node" }, picture);
+      svg("circle", { r: 6.5 }, node);
+      svg("text", { y: -11, "text-anchor": "middle" }, node).textContent = i + 1;
+      return node;
+    });
+
+    const stages = document.createElement("div");
+    stages.className = "eg-stages";
+    const keys = eg.rates.map((_, i) => {
+      const key = document.createElement("button");
+      key.type = "button";
+      key.addEventListener("click", () => {
+        picked = i;
+        draw();
+      });
+      stages.append(key);
+      return key;
+    });
+
+    const nudges = document.createElement("div");
+    nudges.className = "eg-nudges";
+    const steps = [];
+    for (const [kind, of] of [["rate", eg.rates], ["level", eg.levels]]) {
+      const text = document.createElement("span");
+      text.textContent = kind;
+      nudges.append(text);
+      for (const by of [-1, 1]) {
+        const key = document.createElement("button");
+        key.type = "button";
+        key.className = "secondary nudge";
+        key.textContent = by < 0 ? "−" : "+";
+        key.addEventListener("click", () => moveTo(of[picked], edit.position(of[picked]) + by));
+        nudges.append(key);
+        steps.push({ key, kind, of, by });
+      }
+    }
+
+    const positions = (of) => of.map((control) => edit.position(control));
+
+    function draw() {
+      const rates = positions(eg.rates);
+      const levels = positions(eg.levels);
+      const shape = egShape(rates, levels);
+      line.setAttribute("points", shape.line.map((point) => point.join(",")).join(" "));
+      keyOff.setAttribute("x1", shape.keyOff);
+      keyOff.setAttribute("x2", shape.keyOff);
+      keyOffName.setAttribute("x", shape.keyOff);
+      box.toggleAttribute("data-off", !edit.ready);
+      nodes.forEach((node, i) => {
+        node.setAttribute("transform", `translate(${shape.nodes[i].x} ${shape.nodes[i].y})`);
+        node.classList.toggle("picked", i === picked);
+        keys[i].replaceChildren(`R${i + 1} ${rates[i]}`, document.createElement("br"), `L${i + 1} ${levels[i]}`);
+        keys[i].setAttribute("aria-label", `${eg.name} stage ${i + 1}: rate ${rates[i]}, level ${levels[i]}`);
+        keys[i].setAttribute("aria-pressed", String(i === picked));
+      });
+      for (const { key, kind, of, by } of steps) {
+        const to = edit.position(of[picked]) + by;
+        const { min, max } = edit.span(of[picked]);
+        key.disabled = !edit.ready || to < min || to > max;
+        key.setAttribute("aria-label", `${eg.name} ${kind} ${picked + 1} ${by < 0 ? "down" : "up"} one`);
+      }
+      now.textContent = `R${picked + 1} ${rates[picked]} · L${picked + 1} ${levels[picked]}`;
+    }
+
+    // A drag moves the picked stage by how far the finger has gone from
+    // where it came down, not to where it is.
+    picture.addEventListener("pointerdown", (down) => {
+      if (!edit.ready) return;
+      const box = picture.getBoundingClientRect();
+      const scale = GRAPH_WIDTH / box.width;
+      const x = (down.clientX - box.left) * scale;
+      const y = (down.clientY - box.top) * scale;
+      const far = (node) => Math.hypot(node.x - x, node.y - y);
+      const shape = egShape(positions(eg.rates), positions(eg.levels));
+      const near = shape.nodes.map((node, i) => i).filter((i) => far(shape.nodes[i]) <= PICK_WITHIN);
+      if (near.length > 0 && !near.includes(picked)) {
+        picked = near.reduce((a, b) => (far(shape.nodes[b]) < far(shape.nodes[a]) ? b : a));
+      }
+      const stage = picked;
+      const rate = edit.position(eg.rates[stage]);
+      const level = edit.position(eg.levels[stage]);
+      down.preventDefault();
+      picture.setPointerCapture(down.pointerId);
+      const move = (e) => {
+        const to = dragged(rate, level, (e.clientX - down.clientX) * scale, (e.clientY - down.clientY) * scale);
+        moveTo(eg.rates[stage], to.rate);
+        moveTo(eg.levels[stage], to.level);
+      };
+      const end = () => {
+        picture.removeEventListener("pointermove", move);
+        picture.removeEventListener("pointerup", end);
+        picture.removeEventListener("pointercancel", end);
+      };
+      picture.addEventListener("pointermove", move);
+      picture.addEventListener("pointerup", end);
+      picture.addEventListener("pointercancel", end);
+      draw();
+    });
+
+    box.append(head, picture, stages, nudges);
+    graphs.push(draw);
+    return box;
   }
 
   // An operator's frequency settings, one radio group per operator. Choosing
@@ -218,17 +399,28 @@ export function createDrawer({ edit, controls, reset }) {
     const frequency = sliderRow(() => frequencyControl(n, settings.get(n)), "frequency", `Operator ${n} `);
     frequency.append(settingGroup(n));
     const level = levelControl(n);
-    block.append(head, frequency, sliderRow(() => level, "output level", `Operator ${n} `));
+    block.append(head, frequency, sliderRow(() => level, "output level", `Operator ${n} `), egGraph(operatorEg(n)));
     return block;
   }
 
-  // The voice's own controls, algorithm and feedback, above the operators.
-  // Each has - and + keys beside its slider, which move it one step as the
-  // DX7's data entry keys do, so an exact algorithm is one tap away.
+  // The voice's own controls, above the operators: algorithm and feedback,
+  // each with - and + keys beside its slider, which move it one step as the
+  // DX7's data entry keys do, so an exact algorithm is one tap away; then
+  // the key mode, the unison detune depth, which is off unless the key mode
+  // is a unison one, and the pitch EG's graph.
   function voiceControls() {
     const group = document.createElement("div");
     group.className = "voice-controls";
-    group.append(...CONTROLS.map((control) => nudged(sliderRow(() => control, control.name), control.name)));
+    const reach = document.createElement("p");
+    reach.className = "hint";
+    reach.textContent = "MONO reaches every instrument that is on. Unison and its detune reach the DX7s and the DX7IID only.";
+    group.append(
+      ...CONTROLS.map((control) => nudged(sliderRow(() => control, control.name), control.name)),
+      keyModeRow(),
+      sliderRow(() => UNISON_DETUNE, UNISON_DETUNE.name, "", () => !isUnison(edit.voice)),
+      reach,
+      egGraph(PITCH_EG, { centre: true }),
+    );
     return group;
   }
 
@@ -261,6 +453,8 @@ export function createDrawer({ edit, controls, reset }) {
 
   const rows = [];
   const heads = [];
+  const keyModes = []; // the key mode's radios, in KEY_MODES' order
+  const graphs = []; // each EG graph's draw
   // The algorithm's picture, redrawn only when the algorithm changes.
   const picture = document.createElement("div");
   picture.className = "algorithm-picture";
@@ -287,6 +481,11 @@ export function createDrawer({ edit, controls, reset }) {
     $("drawer-controls").hidden = !edit.canOpen;
     if (edit.canOpen) {
       for (const row of rows) showControl(row);
+      keyModes.forEach((radio, position) => {
+        radio.checked = edit.position(KEY_MODE) === position;
+        radio.disabled = !edit.ready;
+      });
+      for (const draw of graphs) draw();
       const voice = edit.voice;
       const algorithm = algorithmIndex(voice);
       if (algorithm !== pictured) {
@@ -305,13 +504,13 @@ export function createDrawer({ edit, controls, reset }) {
 
   // Every control is drawn from the voice as edited, so one that reads a
   // parameter another control wrote is always current.
-  function showControl({ controlNow, input, output, nudges = [] }) {
+  function showControl({ controlNow, input, output, off, nudges = [] }) {
     const control = controlNow();
     const { min, max } = edit.span(control);
     input.min = min;
     input.max = max;
     input.value = edit.position(control);
-    input.disabled = !edit.ready;
+    input.disabled = !edit.ready || off();
     for (const { key, by } of nudges) {
       const to = Number(input.value) + by;
       key.disabled = !edit.ready || to < min || to > max;

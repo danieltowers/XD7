@@ -153,6 +153,10 @@
       <div class="voice-controls">
         <div class="row control nudged"><label for="p-alg">Algorithm</label><input id="p-alg" type="range" min="0" max="31" value="4"><output for="p-alg">5</output><button type="button" class="secondary nudge" aria-label="Algorithm down one">−</button><button type="button" class="secondary nudge" aria-label="Algorithm up one">+</button></div>
         <div class="row control nudged"><label for="p-fb">Feedback</label><input id="p-fb" type="range" min="0" max="7" value="7"><output for="p-fb">7</output><button type="button" class="secondary nudge" aria-label="Feedback down one">−</button><button type="button" class="secondary nudge" aria-label="Feedback up one" disabled>+</button></div>
+        <div class="row control"><span id="p-km-name">Key mode</span><fieldset class="key-mode" aria-labelledby="p-km-name"><input type="radio" name="p-km" id="p-km-0"><label for="p-km-0">POLY</label><input type="radio" name="p-km" id="p-km-1"><label for="p-km-1">MONO</label><input type="radio" name="p-km" id="p-km-2" checked><label for="p-km-2">UNISON POLY</label><input type="radio" name="p-km" id="p-km-3"><label for="p-km-3">UNISON MONO</label></fieldset></div>
+        <div class="row control"><label for="p-ud">Unison detune depth</label><input id="p-ud" type="range" min="0" max="7" value="3"><output for="p-ud">3</output></div>
+        <p class="hint">MONO reaches every instrument that is on. Unison and its detune reach the DX7s and the DX7IID only.</p>
+        <div id="preview-pitch-eg"></div>
       </div>
       <div class="operators" id="preview-operators"></div>
     </div>
@@ -175,13 +179,42 @@
   // The six operator cards, as drawer.js builds them, for algorithm 5:
   // operators 1, 3 and 5 are heard, 2, 4 and 6 modulate them.
   const OPERATORS = [
-    { n: 1, role: "carrier", ratio: "1.00", ratioAt: 1, level: 99, setting: "coarse" },
-    { n: 2, role: "modulator", ratio: "3.00", ratioAt: 3, level: 72, setting: "coarse" },
-    { n: 3, role: "carrier", ratio: "2.00", ratioAt: 2, level: 88, setting: "fine" },
-    { n: 4, role: "modulator", ratio: "7.13", ratioAt: 7, level: 54, setting: "continuous" },
-    { n: 5, role: "carrier", ratio: "0.50", ratioAt: 0, level: 80, setting: "coarse" },
-    { n: 6, role: "modulator", ratio: "14.00", ratioAt: 14, level: 61, setting: "coarse" },
+    { n: 1, role: "carrier", ratio: "1.00", ratioAt: 1, level: 99, setting: "coarse", eg: [[72, 76, 99, 71], [99, 88, 96, 0]] },
+    { n: 2, role: "modulator", ratio: "3.00", ratioAt: 3, level: 72, setting: "coarse", eg: [[62, 51, 29, 71], [82, 95, 96, 0]], picked: 2 },
+    { n: 3, role: "carrier", ratio: "2.00", ratioAt: 2, level: 88, setting: "fine", eg: [[77, 76, 82, 71], [99, 98, 98, 0]] },
+    { n: 4, role: "modulator", ratio: "7.13", ratioAt: 7, level: 54, setting: "continuous", eg: [[49, 99, 28, 68], [98, 98, 91, 0]], picked: 3 },
+    { n: 5, role: "carrier", ratio: "0.50", ratioAt: 0, level: 80, setting: "coarse", eg: [[30, 20, 10, 25], [99, 60, 40, 0]], picked: 1 },
+    { n: 6, role: "modulator", ratio: "14.00", ratioAt: 14, level: 61, setting: "coarse", eg: [[99, 99, 99, 99], [99, 99, 99, 0]], off: true },
   ];
+  // An EG graph as drawer.js builds it (egGraph) and eg-graph.js places it
+  // (egShape): redo the sums here when either changes. picked is the stage
+  // picked, 0 to 3; centre draws the pitch EG's line at level 50; off shows
+  // it with the controls off.
+  function egGraph(name, rates, levels, { picked = 0, centre = false, off = false } = {}) {
+    const y = (level) => 22 + ((99 - level) / 99) * 102;
+    const width = (rate) => 6 + ((99 - rate) / 99) * 56;
+    const x1 = 12 + width(rates[0]), x2 = x1 + width(rates[1]), x3 = x2 + width(rates[2]);
+    const keyOff = x3 + 48, x4 = keyOff + width(rates[3]);
+    const xs = [x1, x2, x3, x4];
+    const line = [[12, y(levels[3])], [x1, y(levels[0])], [x2, y(levels[1])], [x3, y(levels[2])], [keyOff, y(levels[2])], [x4, y(levels[3])], [308, y(levels[3])]];
+    const box = document.createElement("div");
+    box.className = "eg";
+    box.toggleAttribute("data-off", off);
+    box.innerHTML = `<div class="eg-head"><span>${name}</span><output>R${picked + 1} ${rates[picked]} · L${picked + 1} ${levels[picked]}</output></div>` +
+      `<svg class="eg-graph" viewBox="0 0 320 150" aria-hidden="true"><line class="eg-guide" x1="0" x2="320" y1="${y(0)}" y2="${y(0)}"/>` +
+      (centre ? `<line class="eg-guide" x1="0" x2="320" y1="${y(50)}" y2="${y(50)}"/><text x="312" y="${y(50) - 4}" text-anchor="end">50, no pitch change</text>` : "") +
+      `<line class="eg-key-off" x1="${keyOff}" x2="${keyOff}" y1="${y(99)}" y2="${y(0)}"/><text x="${keyOff}" y="140" text-anchor="middle">key off</text>` +
+      `<polyline class="eg-line" points="${line.map((p) => p.join(",")).join(" ")}"/>` +
+      xs.map((x, i) => (i === picked ? '<g class="eg-node picked"' : '<g class="eg-node"') + ` transform="translate(${x} ${y(levels[i])})"><circle r="6.5"/><text y="-11" text-anchor="middle">${i + 1}</text></g>`).join("") +
+      `</svg><div class="eg-stages">` +
+      xs.map((_, i) => `<button type="button" aria-pressed="${i === picked}"${off ? " disabled" : ""}>R${i + 1} ${rates[i]}<br>L${i + 1} ${levels[i]}</button>`).join("") +
+      `</div><div class="eg-nudges">` +
+      ["rate", "level"].map((kind) => `<span>${kind}</span><button type="button" class="secondary nudge"${off ? " disabled" : ""}>−</button><button type="button" class="secondary nudge"${off ? " disabled" : ""}>+</button>`).join("") +
+      `</div>`;
+    return box;
+  }
+  document.getElementById("preview-pitch-eg").append(egGraph("Pitch EG", [84, 95, 95, 60], [50, 50, 50, 50], { centre: true }));
+
   function slider(id, name, max, value, shown) {
     const row = document.createElement("div");
     row.className = "row control";
@@ -191,7 +224,7 @@
     if (shown === String(value)) input.addEventListener("input", () => { output.textContent = input.value; });
     return row;
   }
-  const blocks = OPERATORS.map(({ n, role, ratio, ratioAt, level, setting }) => {
+  const blocks = OPERATORS.map(({ n, role, ratio, ratioAt, level, setting, eg, picked, off }) => {
     const block = document.createElement("section");
     block.className = `operator ${role}`;
     const head = document.createElement("h3");
@@ -203,7 +236,8 @@
       ["coarse", "fine", "continuous"].map((name) =>
         `<input type="radio" name="p-s${n}" id="p-s${n}-${name}"${name === setting ? " checked" : ""}><label for="p-s${n}-${name}">${name}</label>`).join("");
     frequency.append(group);
-    block.append(head, frequency, slider(`p-l${n}`, "output level", 99, level, String(level)));
+    block.append(head, frequency, slider(`p-l${n}`, "output level", 99, level, String(level)),
+      egGraph(`Operator ${n} EG`, eg[0], eg[1], { picked, off }));
     return block;
   });
   document.getElementById("preview-operators").append(...blocks);

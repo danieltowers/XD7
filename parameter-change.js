@@ -8,8 +8,17 @@ import { byAddress, targetsOn } from "./settings.js";
 // Yamaha's voice parameters, 0 to 155: the 155 single-voice data bytes at
 // their own numbers, and 155, operator on/off, which only a change carries.
 const LAST_VOICE_PARAMETER = 155;
-const VOICE_GROUP = 0;
 const VOICE_DATA_SIZE = 155;
+
+// The parameter groups a change can address, as the group byte carries them.
+// The voice parameters are group 0. The DX7II addendum's are group 6,
+// sub-group 0 (the DX7II additional voice parameter table; the phase 1 note
+// dx7ii-supplementary-format.md, section 3): F0 43 1n 18 pp vv F7. The
+// function parameters of the original DX7 and the TX816 are group 2 (Yamaha's
+// DX7 and TX816 MIDI data formats): F0 43 1n 08 pp vv F7.
+const VOICE_GROUP = 0;
+const FUNCTION_GROUP = 2;
+const ADDENDUM_GROUP = 6;
 
 // The pause between two parameter change messages, and after the last one
 // of a change: none, until the hardware trial (ticket 02) shows that an
@@ -28,9 +37,12 @@ export function isWholeIn(value, min, max) {
 // address minus one, as in a single-voice message; gg is 0gggggpp, the
 // group (0, the voice parameters) and the parameter number's top two bits;
 // pp its low seven bits; vv the value.
-export function parameterChangeMessage(parameter, value, address) {
-  if (!isWholeIn(parameter, 0, LAST_VOICE_PARAMETER)) {
+export function parameterChangeMessage(parameter, value, address, group = VOICE_GROUP) {
+  if (group === VOICE_GROUP && !isWholeIn(parameter, 0, LAST_VOICE_PARAMETER)) {
     throw new ChangeRefused(`parameter ${parameter} is not a voice parameter (0 to ${LAST_VOICE_PARAMETER})`);
+  }
+  if (group !== VOICE_GROUP && !isWholeIn(parameter, 0, 127)) {
+    throw new ChangeRefused(`parameter ${parameter} is not from 0 to 127`);
   }
   if (!isWholeIn(value, 0, 127)) {
     throw new ChangeRefused(`value ${value} is not from 0 to 127`);
@@ -39,7 +51,7 @@ export function parameterChangeMessage(parameter, value, address) {
     throw new ChangeRefused(`address ${address} is not from 1 to 16`);
   }
   return Uint8Array.from([
-    0xf0, 0x43, 0x10 | (address - 1), (VOICE_GROUP << 2) | (parameter >> 7), parameter & 0x7f, value, 0xf7,
+    0xf0, 0x43, 0x10 | (address - 1), (group << 2) | (parameter >> 7), parameter & 0x7f, value, 0xf7,
   ]);
 }
 
@@ -47,19 +59,59 @@ export function parameterChangeMessage(parameter, value, address) {
 // which is also the parameter's offset in the 155 single-voice data bytes
 // (src/dx7/edit_buffer.py, OPERATOR_POSITIONS and VOICE_POSITIONS): operator
 // 6 first, 21 bytes an operator, so operator n starts at 21 * (6 - n); within
-// it output level is 16, coarse 18 and fine 19. After the operators,
-// algorithm is 134 (stored 0 to 31) and feedback 135. Each is { name, min,
-// max }, min and max bounding any value sent; the controls take their names
-// and spans from here. Controls that set further parameters add them here.
+// it EG rates 1 to 4 are 0 to 3, EG levels 1 to 4 are 4 to 7, output level
+// is 16, coarse 18 and fine 19. After the operators, the pitch EG's rates are
+// 126 to 129 and its levels 130 to 133, algorithm is 134 (stored 0 to 31) and
+// feedback 135. Each is { name, min, max }, min and max bounding any value
+// sent; the controls take their names and spans from here. Controls that set
+// further parameters add them here.
 const OPERATOR_SIZE = 21;
 const operatorStart = (n) => OPERATOR_SIZE * (6 - n);
-const OPERATOR_FIELDS = { level: 16, mode: 17, coarse: 18, fine: 19 };
+const OPERATOR_FIELDS = { rate: 0, egLevel: 4, level: 16, mode: 17, coarse: 18, fine: 19 };
+const STAGES = Object.freeze([1, 2, 3, 4]);
 
+const PITCH_EG_RATE = 126;
+const PITCH_EG_LEVEL = 130;
 const ALGORITHM_PARAMETER = 134;
 const FEEDBACK_PARAMETER = 135;
 
+// What an edit holds beyond the 155 voice data bytes (editData): the 49
+// data bytes of the voice's DX7II addendum, then poly or mono as the
+// original DX7 and the TX816 hold it, a function setting outside the voice.
+// A parameter here has a number of the app's own, its place in the edit's
+// data, and says how it travels: its group, its number in that group, and
+// which targets it is for. Key mode is Yamaha's addendum parameter 15 (data
+// byte 15) and unison detune depth 72 (data byte 47); mono or poly is
+// function parameter 64 (0 poly, 1 mono).
+const ADDENDUM_START = LAST_VOICE_PARAMETER + 1;
+const ADDENDUM_DATA_SIZE = 49;
+const KEY_MODE_PARAMETER = ADDENDUM_START + 15;
+const UNISON_DETUNE_PARAMETER = ADDENDUM_START + 47;
+const MONO_PARAMETER = ADDENDUM_START + ADDENDUM_DATA_SIZE;
+export const EDIT_DATA_SIZE = MONO_PARAMETER + 1;
+const MONO = 1; // key mode's low bit: POLY 0, MONO 1, UNISON POLY 2, UNISON MONO 3
+const UNISON = 2;
+const takesAddendum = (target) => target.addendum;
+
 const PARAMETERS = new Map();
+PARAMETERS.set(KEY_MODE_PARAMETER, {
+  name: "Key mode", min: 0, max: 3, group: ADDENDUM_GROUP, number: 15, reaches: takesAddendum,
+});
+PARAMETERS.set(UNISON_DETUNE_PARAMETER, {
+  name: "Unison detune depth", min: 0, max: 7, group: ADDENDUM_GROUP, number: 72, reaches: takesAddendum,
+});
+PARAMETERS.set(MONO_PARAMETER, {
+  name: "Poly or mono", min: 0, max: 1, group: FUNCTION_GROUP, number: 64, reaches: (target) => !target.addendum,
+});
+for (const i of STAGES) {
+  PARAMETERS.set(PITCH_EG_RATE + i - 1, { name: `Pitch EG rate ${i}`, min: 0, max: 99 });
+  PARAMETERS.set(PITCH_EG_LEVEL + i - 1, { name: `Pitch EG level ${i}`, min: 0, max: 99 });
+}
 for (let n = 1; n <= 6; n++) {
+  for (const i of STAGES) {
+    PARAMETERS.set(operatorStart(n) + OPERATOR_FIELDS.rate + i - 1, { name: `Operator ${n} EG rate ${i}`, min: 0, max: 99 });
+    PARAMETERS.set(operatorStart(n) + OPERATOR_FIELDS.egLevel + i - 1, { name: `Operator ${n} EG level ${i}`, min: 0, max: 99 });
+  }
   PARAMETERS.set(operatorStart(n) + OPERATOR_FIELDS.level, { name: `Operator ${n} output level`, min: 0, max: 99 });
   PARAMETERS.set(operatorStart(n) + OPERATOR_FIELDS.coarse, { name: `Operator ${n} coarse`, min: 0, max: 31 });
   PARAMETERS.set(operatorStart(n) + OPERATOR_FIELDS.fine, { name: `Operator ${n} fine`, min: 0, max: 99 });
@@ -70,23 +122,50 @@ PARAMETERS.set(FEEDBACK_PARAMETER, { name: "Feedback", min: 0, max: 7 });
 // The messages that set one parameter to a value ({ parameter, value }) on
 // the targets that are on: one per distinct address, as for a voice, so with
 // every address at 1 one message reaches every target. The fourth target
-// gets it too. Each step is { kind: "change", parameter, value, address,
-// targets, bytes }, targets being the labels it is meant for. No target on
-// gives no step.
+// gets it too. A parameter outside the voice goes only to the addresses of
+// the targets it is for: key mode and unison detune depth to the DX7s and
+// the DX7IID, poly or mono to the TX816 and the fourth target. Each step is
+// { kind: "change", parameter, value, address, targets, bytes }, targets
+// being the labels it is meant for. No target on that it is for gives no
+// step.
 export function planChange({ parameter, value }, settings) {
   const known = PARAMETERS.get(parameter);
   if (!known) throw new ChangeRefused(`parameter ${parameter} is not one the Edit controls set.`);
   if (!isWholeIn(value, known.min, known.max)) {
     throw new ChangeRefused(`${known.name} ${value} is not from ${known.min} to ${known.max}.`);
   }
-  return byAddress(targetsOn(settings), settings).map(([address, targets]) => ({
+  const on = targetsOn(settings).filter(known.reaches ?? (() => true));
+  return byAddress(on, settings).map(([address, targets]) => ({
     kind: "change", parameter, value, address, targets,
-    bytes: parameterChangeMessage(parameter, value, address),
+    bytes: parameterChangeMessage(known.number ?? parameter, value, address, known.group ?? VOICE_GROUP),
   }));
 }
 
+// The data an edit is made on: the voice's 155 data bytes, then its
+// addendum's 49 (all 0 when it has none, which is POLY with no detune), then
+// poly or mono as its key mode has it. A control reads and writes it by
+// parameter number, so one outside the voice is a parameter like any other.
+export function editData(voice, addendum = null) {
+  const data = new Uint8Array(EDIT_DATA_SIZE);
+  data.set(voiceData(voice).subarray(0, VOICE_DATA_SIZE));
+  if (addendum) {
+    if (!(addendum instanceof Uint8Array) || addendum.length !== ADDENDUM_DATA_SIZE) {
+      throw new ChangeRefused(`expected ${ADDENDUM_DATA_SIZE} addendum data bytes, got ${addendum?.length ?? "none"}`);
+    }
+    data.set(addendum, ADDENDUM_START);
+  }
+  data[MONO_PARAMETER] = data[KEY_MODE_PARAMETER] & MONO;
+  return data;
+}
+
+// Whether a parameter is one an edit holds outside the voice's 155 data
+// bytes: sending a voice does not always put it back (edit.js, restore).
+export function isOutsideVoice(parameter) {
+  return parameter >= ADDENDUM_START;
+}
+
 // The controls. A control is a view of a voice (its 155 single-voice data
-// bytes, as edited):
+// bytes, as edited, or an edit's data, which starts with them):
 //
 //   { id, name, span(voice), position(voice), label(voice), writes(position, voice) }
 //
@@ -266,6 +345,50 @@ function frequencyLabel(fixed, coarse, fine) {
   return (hundredths / 100).toFixed(2);
 }
 
+// An envelope generator's eight controls, as the EG graph takes them:
+// { name, rates, levels }, rates and levels each the four stages' controls in
+// order, 0 to 99, labelled with the number.
+function egControls(id, name, rate, level) {
+  const stage = (kind, first) => STAGES.map((i) => byteControl(`${id}-${kind}-${i}`, first + i - 1));
+  return Object.freeze({ name, rates: Object.freeze(stage("rate", rate)), levels: Object.freeze(stage("level", level)) });
+}
+
+// Operator n's EG (1 to 6).
+export function operatorEg(n) {
+  operator(n); // refuses an operator there is not
+  const start = operatorStart(n);
+  return egControls(`operator-${n}-eg`, `Operator ${n} EG`, start + OPERATOR_FIELDS.rate, start + OPERATOR_FIELDS.egLevel);
+}
+
+// The pitch EG, the voice's own. Level 50 is no pitch change.
+export const PITCH_EG = egControls("pitch-eg", "Pitch EG", PITCH_EG_RATE, PITCH_EG_LEVEL);
+
+// Key mode, as the DX7II's panel names it, positions 0 to 3. A move writes
+// poly or mono first, for the TX816 and the fourth target, then the key mode
+// itself for the DX7s and the DX7IID, so an instrument that takes both ends
+// on the key mode.
+export const KEY_MODES = Object.freeze(["POLY", "MONO", "UNISON POLY", "UNISON MONO"]);
+export const KEY_MODE = Object.freeze({
+  id: "key-mode",
+  name: "Key mode",
+  span: () => ({ min: 0, max: 3 }),
+  position: (voice) => voice[KEY_MODE_PARAMETER] & 3,
+  label: (voice) => KEY_MODES[voice[KEY_MODE_PARAMETER] & 3],
+  writes: (position) => [
+    { parameter: MONO_PARAMETER, value: position & MONO },
+    { parameter: KEY_MODE_PARAMETER, value: position },
+  ],
+});
+
+// Unison detune depth, 0 to 7. It does nothing unless the key mode is a
+// unison one (isUnison).
+export const UNISON_DETUNE = byteControl("unison-detune-depth", UNISON_DETUNE_PARAMETER);
+
+// Whether the voice's key mode is UNISON POLY or UNISON MONO.
+export function isUnison(voice) {
+  return (voice[KEY_MODE_PARAMETER] & UNISON) !== 0;
+}
+
 // The algorithm, 1 to 32 as the panel shows it, stored and sent 0 to 31.
 export const ALGORITHM = byteControl("algorithm", ALGORITHM_PARAMETER, 1);
 
@@ -310,7 +433,7 @@ export function labelAt(control, position, voice) {
 }
 
 function voiceData(data) {
-  if (!(data instanceof Uint8Array) || data.length !== VOICE_DATA_SIZE) {
+  if (!(data instanceof Uint8Array) || (data.length !== VOICE_DATA_SIZE && data.length !== EDIT_DATA_SIZE)) {
     throw new ChangeRefused(`expected ${VOICE_DATA_SIZE} voice data bytes, got ${data?.length ?? "none"}`);
   }
   return data;

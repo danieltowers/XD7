@@ -6,7 +6,7 @@
 
    Each colour has one job:
      cyan    sends to the instruments: Previous, Next, Load, the sliders,
-             and the mark on the voice they hold
+             an EG graph's nodes, and the mark on the voice they hold
      LED     a switch that is on (a lit red dot), or the LCD's error light
      key     anything else to press: a grey key with a visible edge
      cream   text, the selected part of a choice, and carriers in the
@@ -265,8 +265,10 @@ button.item.slot { grid-template-columns: 2.25rem 1fr; column-gap: 0.5rem; }
 .drawer-note { margin: 0.5rem 0 0; font-size: 0.92rem; }
 .drawer .hint { margin-top: 0.5rem; }
 
-/* The voice's own controls, algorithm and feedback, above the operators. */
+/* The voice's own controls, above the operators: algorithm and feedback,
+   the key mode, the unison detune depth and the pitch EG's graph. */
 .voice-controls { padding-bottom: 0.25rem; border-bottom: 1px solid var(--line); }
+.voice-controls .eg { border-bottom: 0; }
 /* Algorithm and feedback: the name and value on top, then the slider with
    its - and + keys on one line below it. */
 .control.nudged { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 0.5rem; }
@@ -305,6 +307,39 @@ svg.algorithm .feedback { fill: none; stroke: var(--muted); stroke-width: 1.3; s
 .frequency-setting { order: 2; flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.25rem; margin: 0; padding: 0; border: 0; }
 .frequency-setting input[type="radio"] { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--fg); }
 .frequency-setting label { flex: none; min-height: 2.75rem; display: inline-flex; align-items: center; padding-right: 0.75rem; }
+
+/* The key mode: the DX7II's four, two to a line under the name. */
+.key-mode { flex: 1 1 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 0.25rem; margin: 0; padding: 0; border: 0; }
+.key-mode input[type="radio"] { width: 1.4rem; height: 1.4rem; margin: 0; accent-color: var(--fg); }
+.key-mode label { min-height: 2.75rem; display: inline-flex; align-items: center; padding-right: 0.5rem; font-size: 0.92rem; }
+
+/* An EG graph (drawer.js, egGraph): its name with the picked stage's rate
+   and level, the envelope as a cream line on a dark well with a cyan node
+   for each stage, the picked one filled, then a key for each stage and the
+   - and + keys for the picked stage's rate and level. A touch on the picture
+   drags the picked stage, so it never scrolls the drawer. With the controls
+   off (data-off) the nodes are grey. */
+.eg { padding: 0.25rem 0 0.6rem; }
+.eg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; min-height: 2rem; }
+.eg-head output { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.eg-graph { display: block; width: 100%; max-width: 28rem; height: auto; background: var(--well); border-radius: 4px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.eg-graph text { font: 600 9px "Inter", system-ui, sans-serif; fill: var(--muted); }
+.eg-guide { stroke: var(--line); stroke-width: 1; }
+.eg-key-off { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.eg-line { fill: none; stroke: var(--fg); stroke-width: 1.8; stroke-linejoin: round; }
+.eg-node circle { fill: var(--well); stroke: var(--accent); stroke-width: 2.2; }
+.eg-node.picked circle { fill: var(--accent); }
+.eg-node text { fill: var(--accent); }
+.eg[data-off] .eg-graph { cursor: default; }
+.eg[data-off] .eg-node circle { stroke: var(--off-text); }
+.eg[data-off] .eg-node.picked circle { fill: var(--off-text); }
+.eg[data-off] .eg-node text { fill: var(--off-text); }
+.eg-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; max-width: 28rem; margin-top: 0.4rem; }
+.eg-stages button { min-height: 2.6rem; padding: 0.2rem; border: 1px solid var(--key-edge); background: var(--key); color: var(--fg); font-size: 0.8rem; font-variant-numeric: tabular-nums; line-height: 1.25; }
+.eg-stages button[aria-pressed="true"] { background: var(--fg); color: var(--bg); font-weight: 600; }
+.eg-nudges { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr) auto auto; align-items: center; gap: 0.35rem; max-width: 28rem; margin-top: 0.4rem; color: var(--muted); font-size: 0.85rem; }
+.eg-nudges .nudge { grid-row: auto; }
+.eg-nudges span:nth-of-type(2) { padding-left: 0.4rem; }
 
 button.edit { flex: none; }
 

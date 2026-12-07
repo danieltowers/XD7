@@ -52,11 +52,13 @@
 
   <section aria-labelledby="edit-heading">
     <h2 id="edit-heading">Editing a voice</h2>
-    <p>Edit opens the controls for the last voice sent. Each slider move goes straight to the instruments as a parameter change. The controls stay off until the voice has been sent.</p>
+    <p>Edit opens the controls for the last voice sent. Each move of a control goes straight to the instruments as a parameter change. The controls stay off until the voice has been sent.</p>
     <ul>
       <li><strong>The algorithm picture</strong> shows how the six operators connect. Filled boxes on the bottom row are carriers, the ones you hear. Outlined boxes are modulators, each feeding the operator below it, and the dashed line is feedback. The picture redraws when you change the algorithm.</li>
       <li><strong>Algorithm and Feedback</strong> have − and + keys beside their sliders. Each tap moves one step, so you can pick an exact algorithm without dragging.</li>
-      <li><strong>Each operator</strong> has a card, numbered and marked to match the picture, with its frequency and output level.</li>
+      <li><strong>Each operator</strong> has a card, numbered and marked to match the picture, with its frequency, its output level and its EG.</li>
+      <li><strong>An EG graph</strong> draws an envelope generator as a line with four numbered nodes, one for each stage. Tap a node, or its key under the graph, to pick it. Then drag anywhere on the graph: sideways changes the stage's rate (further right is slower) and up or down changes its level. The − and + keys move the rate or the level one step. Each operator has an EG graph, and the voice has one for the pitch EG, where level 50 is no pitch change.</li>
+      <li><strong>Key mode</strong> is POLY, MONO, UNISON POLY or UNISON MONO, and <strong>Unison detune depth</strong> comes on with a unison mode. MONO reaches every instrument that is on. Unison and its detune reach the DX7s and the DX7IID only, as the TX816 and the original DX7 have no unison. The key mode goes back to the voice's own when you send another voice or tap Reset.</li>
     </ul>
     <p>An edit lives only in the instruments' edit buffers, and nothing is saved. Sending any voice replaces it, and Reset sends the voice again as it was published.</p>
     <dl class="setup">

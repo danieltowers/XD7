@@ -547,7 +547,7 @@ function sendCurrent({ reset = false } = {}) {
   const label = labelOf(entry);
   const voice = library.sendableVoice(entry.bank, entry.slot);
   // Every send replaces the edit; the controls come on once it has gone out.
-  const sending = edit.begin(nameOf(entry), voice?.voice ?? null);
+  const sending = edit.begin(nameOf(entry), voice?.voice ?? null, voice?.addendum ?? null);
   drawer.show();
   if (!voice) {
     controls.showResult(`${label} not sent: ${UNSENDABLE}.`, true);
@@ -557,6 +557,10 @@ function sendCurrent({ reset = false } = {}) {
   controls.send(voice, label).then((sent) => {
     edit.settle(sending, sent);
     drawer.show();
+    // A key mode set from the drawer outlives the voice it was set on, on
+    // some instruments; put it back to this voice's own.
+    const restore = edit.restore();
+    if (restore) controls.change(restore.writes, "Key mode").then((went) => edit.settleRestore(restore, went));
   });
 }
 

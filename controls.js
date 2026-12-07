@@ -14,7 +14,7 @@
 //
 // The settings themselves live in settings.js, the messages in send.js.
 
-import { TARGETS, loadSettings, normalise, saveSettings } from "./settings.js";
+import { TARGETS, loadSettings, normalise, saveSettings, targetsOn } from "./settings.js";
 import { CHANGE_PAUSE_MS, ChangeRefused, planChange } from "./parameter-change.js";
 import {
   SendError, chooseOutput, describePlan, dropWaitingChange, noOutputMessage, openMidi, outputsOf, sendMove,
@@ -210,7 +210,9 @@ export function createControls() {
   // replaced it. When any write cannot be planned, none is sent, and each
   // still replaces an older change to its parameter that is waiting, so the
   // sliders and the instruments agree. Once a write fails, the later ones
-  // are not sent (send.js, sendMove), so a pair never goes half out.
+  // are not sent (send.js, sendMove), so a pair never goes half out. A write
+  // to a parameter none of the targets that are on has (unison, with only
+  // the TX816 on) has no message to send and counts as sent.
   async function change(writes, label) {
     if (!access) await openOnce();
     const notSent = (e) => {
@@ -226,12 +228,18 @@ export function createControls() {
       notSent(e);
       return writes.map(() => false);
     }
-    const ended = await Promise.allSettled(
-      sendMove(output, writes.map(({ parameter }, i) => ({ parameter, plan: plans[i] })), CHANGE_PAUSE_MS),
-    );
+    const anyOn = targetsOn(settings).length > 0;
+    const going = writes
+      .map(({ parameter }, i) => ({ parameter, plan: plans[i], at: i }))
+      .filter(({ plan }) => !anyOn || plan.length > 0);
+    const ended = await Promise.allSettled(sendMove(output, going, CHANGE_PAUSE_MS));
     const failed = ended.find((result) => result.status === "rejected");
     if (failed) notSent(failed.reason);
-    return ended.map((result) => (result.status === "rejected" ? false : result.value === null ? null : true));
+    const sent = writes.map(() => true);
+    ended.forEach((result, i) => {
+      sent[going[i].at] = result.status === "rejected" ? false : result.value === null ? null : true;
+    });
+    return sent;
   }
 
   renderTargets();
