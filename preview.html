@@ -16,14 +16,15 @@
      drawer.js build, and the hardware and help pages' parts; when any of
      those or style.css change, change this to match (tests/test_app_preview.py
      fails while style.css styles a class shown nowhere here). Nothing links
-     to this page: open preview.html by its address. The button at the top
-     hides or shows the Edit drawer, open from the start with all six
-     operators. -->
+     to this page: open preview.html by its address. The buttons at the top
+     hide or show the Edit drawer, open from the start on its Operators tab,
+     and the EG graphs' keys, hidden from the start. The drawer's tabs work. -->
 <body class="library-page">
 <main>
   <p class="hint">Style preview, not linked from the app.</p>
   <div class="filter-buttons" id="preview-tools">
     <button type="button" class="secondary toggle" id="toggle-drawer" aria-pressed="true">Edit drawer</button>
+    <button type="button" class="secondary toggle" id="toggle-eg-keys" aria-pressed="false">EG graph keys</button>
   </div>
 
   <div class="page-head">
@@ -94,6 +95,7 @@
     <div class="row target"><input type="checkbox" id="p-on-tx816" checked><label for="p-on-tx816">TX816</label><label class="address-label" for="p-ad-tx816">Channel</label><input id="p-ad-tx816" type="number" min="1" max="16" value="3"></div>
     <div class="row target"><input type="checkbox" id="p-on-other"><label for="p-on-other">another DX7 or Dexed</label><label class="address-label" for="p-ad-other">Address</label><input id="p-ad-other" type="number" min="1" max="16" value="1"></div>
     <div class="row"><label for="p-pause">Pause between messages (ms)</label><input id="p-pause" type="number" min="0" max="1000" step="10" value="50"></div>
+    <div class="row"><label for="p-eg-keys">Show the stage keys and the − and + keys under each EG graph</label><input id="p-eg-keys" type="checkbox"></div>
     <div class="row"><label for="p-output">Output</label><select id="p-output"><option>DX7 MIDI Out</option><option>Loop back</option></select></div>
 
     <h2>My banks</h2>
@@ -144,21 +146,34 @@
       <button type="button" class="secondary">Reset</button>
       <button type="button" class="secondary" id="close-drawer">Close</button>
     </div>
+    <div class="drawer-tabs" id="drawer-tabs" role="tablist" aria-label="Edit drawer sections">
+      <button type="button" role="tab" aria-selected="true">Operators</button>
+      <button type="button" role="tab" aria-selected="false">Envelopes</button>
+      <button type="button" role="tab" aria-selected="false">Voice</button>
+    </div>
   </div>
   <div class="drawer-body">
     <p class="drawer-note">Changes go to the instruments' edit buffers only.</p>
     <div id="drawer-controls">
+      <div class="drawer-panel" role="tabpanel">
       <!-- Algorithm 5 as algorithm-diagram.js draws it (algorithmSvg(4)); redraw it here when that changes. -->
       <div class="algorithm-picture"><svg class="algorithm" viewBox="0 0 228 228" role="img" aria-label="Algorithm 5: operators 1, 3, 5 heard"><g transform="translate(51 56)"><path class="wire" d="M29 46.5 V77.5"/><path class="wire" d="M63 46.5 V77.5"/><path class="wire" d="M97 46.5 V77.5"/><path class="bus" d="M29 94.5 V110"/><path class="bus" d="M63 94.5 V110"/><path class="bus" d="M97 94.5 V110"/><path class="bus" d="M29 110 H97"/><path class="feedback" d="M97 46.5 V50.5 H114 V23.5 H97 V29.5"/><g class="op carrier"><rect x="18" y="77.5" width="22" height="17" rx="2"/><text x="29" y="86.5">1</text></g><g class="op modulator"><rect x="18" y="29.5" width="22" height="17" rx="2"/><text x="29" y="38.5">2</text></g><g class="op carrier"><rect x="52" y="77.5" width="22" height="17" rx="2"/><text x="63" y="86.5">3</text></g><g class="op modulator"><rect x="52" y="29.5" width="22" height="17" rx="2"/><text x="63" y="38.5">4</text></g><g class="op carrier"><rect x="86" y="77.5" width="22" height="17" rx="2"/><text x="97" y="86.5">5</text></g><g class="op modulator"><rect x="86" y="29.5" width="22" height="17" rx="2"/><text x="97" y="38.5">6</text></g></g></svg></div>
       <div class="voice-controls">
         <div class="row control nudged"><label for="p-alg">Algorithm</label><input id="p-alg" type="range" min="0" max="31" value="4"><output for="p-alg">5</output><button type="button" class="secondary nudge" aria-label="Algorithm down one">−</button><button type="button" class="secondary nudge" aria-label="Algorithm up one">+</button></div>
         <div class="row control nudged"><label for="p-fb">Feedback</label><input id="p-fb" type="range" min="0" max="7" value="7"><output for="p-fb">7</output><button type="button" class="secondary nudge" aria-label="Feedback down one">−</button><button type="button" class="secondary nudge" aria-label="Feedback up one" disabled>+</button></div>
-        <div class="row control"><span id="p-km-name">Key mode</span><fieldset class="key-mode" aria-labelledby="p-km-name"><input type="radio" name="p-km" id="p-km-0"><label for="p-km-0">POLY</label><input type="radio" name="p-km" id="p-km-1"><label for="p-km-1">MONO</label><input type="radio" name="p-km" id="p-km-2" checked><label for="p-km-2">UNISON POLY</label><input type="radio" name="p-km" id="p-km-3"><label for="p-km-3">UNISON MONO</label></fieldset></div>
-        <div class="row control"><label for="p-ud">Unison detune depth</label><input id="p-ud" type="range" min="0" max="7" value="3"><output for="p-ud">3</output></div>
-        <p class="hint">MONO reaches every instrument that is on. Unison and its detune reach the DX7s and the DX7IID only.</p>
-        <div id="preview-pitch-eg"></div>
       </div>
       <div class="operators" id="preview-operators"></div>
+      </div>
+      <div class="drawer-panel" role="tabpanel" hidden>
+      <div class="operators" id="preview-envelopes"></div>
+      </div>
+      <div class="drawer-panel" role="tabpanel" hidden>
+      <div class="voice-controls">
+        <div class="row control"><span id="p-km-name">Key mode</span><fieldset class="key-mode" aria-labelledby="p-km-name"><input type="radio" name="p-km" id="p-km-0"><label for="p-km-0">POLY</label><input type="radio" name="p-km" id="p-km-1"><label for="p-km-1">MONO</label><input type="radio" name="p-km" id="p-km-2" checked><label for="p-km-2">UNISON POLY</label><input type="radio" name="p-km" id="p-km-3"><label for="p-km-3">UNISON MONO</label></fieldset></div>
+        <div class="row control"><label for="p-ud">Unison detune depth</label><input id="p-ud" type="range" min="0" max="7" value="3"><output for="p-ud">3</output></div>
+        <div id="preview-pitch-eg"></div>
+      </div>
+      </div>
     </div>
   </div>
 </section>
@@ -176,7 +191,8 @@
 </div>
 
 <script>
-  // The six operator cards, as drawer.js builds them, for algorithm 5:
+  // The six operator cards and the six envelope cards, as drawer.js builds
+  // them, for algorithm 5:
   // operators 1, 3 and 5 are heard, 2, 4 and 6 modulate them.
   const OPERATORS = [
     { n: 1, role: "carrier", ratio: "1.00", ratioAt: 1, level: 99, setting: "coarse", eg: [[72, 76, 99, 71], [99, 88, 96, 0]] },
@@ -224,11 +240,16 @@
     if (shown === String(value)) input.addEventListener("input", () => { output.textContent = input.value; });
     return row;
   }
-  const blocks = OPERATORS.map(({ n, role, ratio, ratioAt, level, setting, eg, picked, off }) => {
+  function card(n, role) {
     const block = document.createElement("section");
     block.className = `operator ${role}`;
     const head = document.createElement("h3");
     head.innerHTML = `<span class="operator-mark" aria-hidden="true">${n}</span>Operator ${n} <span class="operator-role">${role}</span>`;
+    block.append(head);
+    return block;
+  }
+  const blocks = OPERATORS.map(({ n, role, ratio, ratioAt, level, setting }) => {
+    const block = card(n, role);
     const frequency = slider(`p-f${n}`, "frequency", 31, ratioAt, ratio);
     const group = document.createElement("fieldset");
     group.className = "frequency-setting";
@@ -236,11 +257,24 @@
       ["coarse", "fine", "continuous"].map((name) =>
         `<input type="radio" name="p-s${n}" id="p-s${n}-${name}"${name === setting ? " checked" : ""}><label for="p-s${n}-${name}">${name}</label>`).join("");
     frequency.append(group);
-    block.append(head, frequency, slider(`p-l${n}`, "output level", 99, level, String(level)),
-      egGraph(`Operator ${n} EG`, eg[0], eg[1], { picked, off }));
+    block.append(frequency, slider(`p-l${n}`, "output level", 99, level, String(level)));
     return block;
   });
   document.getElementById("preview-operators").append(...blocks);
+  document.getElementById("preview-envelopes").append(...OPERATORS.map(({ n, role, eg, picked, off }) => {
+    const block = card(n, role);
+    block.append(egGraph(`Operator ${n} EG`, eg[0], eg[1], { picked, off }));
+    return block;
+  }));
+
+  // The drawer's tabs: one panel showing, as drawer.js shows them.
+  const tabs = [...document.querySelectorAll("#drawer-tabs button")];
+  const panels = [...document.querySelectorAll(".drawer-panel")];
+  tabs.forEach((key, i) => key.addEventListener("click", () => {
+    tabs.forEach((other, j) => other.setAttribute("aria-selected", String(j === i)));
+    panels.forEach((panel, j) => { panel.hidden = j !== i; });
+    document.querySelector(".drawer-body").scrollTop = 0;
+  }));
 
   // The Edit drawer, shown or hidden. On a wide screen it is a pane that
   // starts at the status line's foot, as drawer.js places it in the app.
@@ -262,6 +296,19 @@
   placeDrawer();
   document.getElementById("edit").addEventListener("click", () => showDrawer(drawer.hidden));
   document.getElementById("close-drawer").addEventListener("click", () => showDrawer(false));
+
+  // The EG graphs' keys, hidden until the setting is on (the body's
+  // data-eg-keys, as controls.js sets it): the button at the top and the
+  // setting's checkbox both switch them.
+  const egKeys = document.getElementById("toggle-eg-keys");
+  const egKeysBox = document.getElementById("p-eg-keys");
+  function showEgKeys(on) {
+    document.body.toggleAttribute("data-eg-keys", on);
+    egKeys.setAttribute("aria-pressed", String(on));
+    egKeysBox.checked = on;
+  }
+  egKeys.addEventListener("click", () => showEgKeys(!document.body.hasAttribute("data-eg-keys")));
+  egKeysBox.addEventListener("change", () => showEgKeys(egKeysBox.checked));
 </script>
 </body>
 </html>

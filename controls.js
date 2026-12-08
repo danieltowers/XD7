@@ -11,6 +11,8 @@
 //   retry                       Retry, in the status line: ask for MIDI again,
 //                               shown when MIDI was refused
 //   targets, pause              the target rows' box and the pause input
+//   eg-keys                     the checkbox showing the EG graphs' keys
+//                               (the library page only)
 //
 // The settings themselves live in settings.js, the messages in send.js.
 
@@ -102,7 +104,22 @@ export function createControls() {
       box.append(row);
     }
     $("pause").value = settings.pauseMs;
+    showEgKeys();
   }
+
+  // The EG graphs' keys (drawer.js) show only while the setting is on; the
+  // stylesheet hides them unless the body says so. Only the library page has
+  // the setting's checkbox.
+  function showEgKeys() {
+    document.body.toggleAttribute("data-eg-keys", settings.egKeys);
+    if ($("eg-keys")) $("eg-keys").checked = settings.egKeys;
+  }
+
+  $("eg-keys")?.addEventListener("change", () => {
+    settings.egKeys = $("eg-keys").checked;
+    remember();
+    showEgKeys();
+  });
 
   $("pause").addEventListener("change", () => {
     settings.pauseMs = Number($("pause").value);

@@ -1,13 +1,15 @@
-// The library page's Edit drawer: a picture of the algorithm as edited
-// (algorithm-diagram.js), a row for each of the voice's controls
-// (parameter-change.js, CONTROLS: algorithm and feedback), its key mode and
-// unison detune depth, and the pitch EG's graph, then a card for
-// each operator, 1 to 6 (OPERATORS), headed with its number, marked as in the
-// picture, and whether it is a carrier or a modulator in that algorithm,
-// holding its frequency slider with a radio group choosing the slider's
-// setting, its output level slider and its EG's graph; each control is over
-// the voice last sent as edited. Its
-// name line, Close and Reset stay in view while the controls scroll. A
+// The library page's Edit drawer, in three tabs. Operators, the one it opens
+// on: a picture of the algorithm as edited (algorithm-diagram.js), a row for
+// each of the voice's controls (parameter-change.js, CONTROLS: algorithm and
+// feedback), then a card for each operator, 1 to 6 (OPERATORS), headed with
+// its number, marked as in the picture, and whether it is a carrier or a
+// modulator in that algorithm, holding its frequency slider with a radio
+// group choosing the slider's setting and its output level slider.
+// Envelopes: a card for each operator, headed the same way, holding its
+// EG's graph. Voice: the key mode, the unison detune depth and the pitch
+// EG's graph. Each control is over the voice last sent as edited. The tab
+// chosen is kept while the page is open. Its name line, Close, Reset and
+// the tabs stay in view while the controls scroll. A
 // move to a new position goes to the targets that are on as the parameter
 // changes it writes; the status line speaks only when one fails, and the
 // parameters it wrote then go back to what the instruments last received.
@@ -19,6 +21,7 @@
 //   dock                          the bar along the bottom, the drawer in it
 //   edit                          the step bar's button that opens and closes it
 //   drawer, drawer-title          the drawer and the voice's name and slot
+//   drawer-tabs                   the tabs' box, in its head
 //   drawer-note, drawer-controls  why its controls are off, and their box
 //   close-drawer, reset           its two buttons, in its head with the title
 //   status                        the status line, which a wide screen's pane starts below
@@ -131,8 +134,8 @@ export function createDrawer({ edit, controls, reset }) {
     if (place.isOpen || !edit.canOpen) return;
     place.open();
     show();
-    const first = rows.find((row) => !row.input.disabled);
-    (first ? first.input : $("close-drawer")).focus();
+    const first = rows.find((row) => !row.input.disabled && panels[tab].contains(row.input));
+    (first ? first.input : tabKeys[tab]).focus();
   }
 
   function close() {
@@ -222,8 +225,10 @@ export function createDrawer({ edit, controls, reset }) {
   // rate and level; a drag anywhere on the graph then moves it, sideways
   // its rate (right is slower) and up or down its level, so the finger need
   // not cover the node, and the - and + keys move either one step. centre
-  // draws the pitch EG's line at level 50, no pitch change. The picture is
-  // hidden from a screen reader, which has the keys.
+  // draws the pitch EG's line at level 50, no pitch change. The keys show
+  // only while the setting is on (controls.js, showEgKeys); without them
+  // the head still names the picked stage's rate and level. The picture is
+  // hidden from a screen reader, which has the keys when they show.
   function egGraph(eg, { centre = false } = {}) {
     let picked = 0;
     const box = document.createElement("div");
@@ -379,15 +384,15 @@ export function createDrawer({ edit, controls, reset }) {
     return group;
   }
 
-  // An operator's card: headed with its number, marked as in the picture,
-  // and its role in the algorithm as edited (both drawn by show), holding its
-  // frequency slider and settings, then its output level slider.
-  function operatorBlock(n) {
+  // An operator's card, empty but for its heading: its number, marked as in
+  // the picture, and its role in the algorithm as edited (both drawn by
+  // show). id names the heading.
+  function operatorCard(n, id) {
     const block = document.createElement("section");
     block.className = "operator";
-    block.setAttribute("aria-labelledby", `operator-${n}-name`);
+    block.setAttribute("aria-labelledby", id);
     const head = document.createElement("h3");
-    head.id = `operator-${n}-name`;
+    head.id = id;
     const mark = document.createElement("span");
     mark.className = "operator-mark";
     mark.setAttribute("aria-hidden", "true");
@@ -396,29 +401,46 @@ export function createDrawer({ edit, controls, reset }) {
     role.className = "operator-role";
     head.append(mark, `Operator ${n} `, role);
     heads.push({ n, block, role });
-    const frequency = sliderRow(() => frequencyControl(n, settings.get(n)), "frequency", `Operator ${n} `);
-    frequency.append(settingGroup(n));
-    const level = levelControl(n);
-    block.append(head, frequency, sliderRow(() => level, "output level", `Operator ${n} `), egGraph(operatorEg(n)));
+    block.append(head);
     return block;
   }
 
-  // The voice's own controls, above the operators: algorithm and feedback,
-  // each with - and + keys beside its slider, which move it one step as the
-  // DX7's data entry keys do, so an exact algorithm is one tap away; then
-  // the key mode, the unison detune depth, which is off unless the key mode
-  // is a unison one, and the pitch EG's graph.
+  // An operator's card on the Operators tab: its frequency slider and
+  // settings, then its output level slider.
+  function operatorBlock(n) {
+    const block = operatorCard(n, `operator-${n}-name`);
+    const frequency = sliderRow(() => frequencyControl(n, settings.get(n)), "frequency", `Operator ${n} `);
+    frequency.append(settingGroup(n));
+    const level = levelControl(n);
+    block.append(frequency, sliderRow(() => level, "output level", `Operator ${n} `));
+    return block;
+  }
+
+  // An operator's card on the Envelopes tab: its EG's graph.
+  function envelopeBlock(n) {
+    const block = operatorCard(n, `envelope-${n}-name`);
+    block.append(egGraph(operatorEg(n)));
+    return block;
+  }
+
+  // Algorithm and feedback, above the operators: each with - and + keys
+  // beside its slider, which move it one step as the DX7's data entry keys
+  // do, so an exact algorithm is one tap away.
   function voiceControls() {
     const group = document.createElement("div");
     group.className = "voice-controls";
-    const reach = document.createElement("p");
-    reach.className = "hint";
-    reach.textContent = "MONO reaches every instrument that is on. Unison and its detune reach the DX7s and the DX7IID only.";
+    group.append(...CONTROLS.map((control) => nudged(sliderRow(() => control, control.name), control.name)));
+    return group;
+  }
+
+  // The Voice tab: the key mode, the unison detune depth, which is off
+  // unless the key mode is a unison one, and the pitch EG's graph.
+  function voiceSettings() {
+    const group = document.createElement("div");
+    group.className = "voice-controls";
     group.append(
-      ...CONTROLS.map((control) => nudged(sliderRow(() => control, control.name), control.name)),
       keyModeRow(),
       sliderRow(() => UNISON_DETUNE, UNISON_DETUNE.name, "", () => !isUnison(edit.voice)),
-      reach,
       egGraph(PITCH_EG, { centre: true }),
     );
     return group;
@@ -444,11 +466,50 @@ export function createDrawer({ edit, controls, reset }) {
     return row;
   }
 
-  function operatorBlocks() {
+  function operatorBlocks(block) {
     const group = document.createElement("div");
     group.className = "operators";
-    group.append(...OPERATORS.map(operatorBlock));
+    group.append(...OPERATORS.map(block));
     return group;
+  }
+
+  // The tabs: a key each in the drawer's head and a panel each in its body,
+  // one panel showing. Left and right move along the keys, as on any tab
+  // list. Choosing one starts its panel from the top.
+  function buildTabs(contents) {
+    $("drawer-tabs").setAttribute("role", "tablist");
+    contents.forEach(([name, ...parts], i) => {
+      const key = document.createElement("button");
+      key.type = "button";
+      key.id = `drawer-tab-${i}`;
+      key.textContent = name;
+      key.setAttribute("role", "tab");
+      key.setAttribute("aria-controls", `drawer-panel-${i}`);
+      key.addEventListener("click", () => choose(i));
+      key.addEventListener("keydown", (e) => {
+        const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!by) return;
+        e.preventDefault();
+        choose((i + by + contents.length) % contents.length);
+        tabKeys[tab].focus();
+      });
+      const panel = document.createElement("div");
+      panel.className = "drawer-panel";
+      panel.id = `drawer-panel-${i}`;
+      panel.setAttribute("role", "tabpanel");
+      panel.setAttribute("aria-labelledby", key.id);
+      panel.append(...parts);
+      tabKeys.push(key);
+      panels.push(panel);
+    });
+    $("drawer-tabs").replaceChildren(...tabKeys);
+    $("drawer-controls").replaceChildren(...panels);
+  }
+
+  function choose(i) {
+    tab = i;
+    show();
+    $("drawer-controls").parentElement.scrollTop = 0;
   }
 
   const rows = [];
@@ -459,7 +520,14 @@ export function createDrawer({ edit, controls, reset }) {
   const picture = document.createElement("div");
   picture.className = "algorithm-picture";
   let pictured = null;
-  $("drawer-controls").replaceChildren(picture, voiceControls(), operatorBlocks());
+  let tab = 0; // the tab showing, kept while the page is open
+  const tabKeys = [];
+  const panels = [];
+  buildTabs([
+    ["Operators", picture, voiceControls(), operatorBlocks(operatorBlock)],
+    ["Envelopes", operatorBlocks(envelopeBlock)],
+    ["Voice", voiceSettings()],
+  ]);
 
   $("reset").addEventListener("click", () => {
     if (!edit.edited) return;
@@ -479,7 +547,13 @@ export function createDrawer({ edit, controls, reset }) {
     $("drawer-note").textContent = note;
     $("drawer-note").hidden = !note;
     $("drawer-controls").hidden = !edit.canOpen;
+    $("drawer-tabs").hidden = !edit.canOpen;
     if (edit.canOpen) {
+      tabKeys.forEach((key, i) => {
+        key.setAttribute("aria-selected", String(i === tab));
+        key.tabIndex = i === tab ? 0 : -1;
+        panels[i].hidden = i !== tab;
+      });
       for (const row of rows) showControl(row);
       keyModes.forEach((radio, position) => {
         radio.checked = edit.position(KEY_MODE) === position;

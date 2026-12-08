@@ -80,6 +80,12 @@
       <input id="pause" type="number" inputmode="numeric" min="0" max="1000" step="10">
     </div>
 
+    <h2 id="edit-heading">Edit drawer</h2>
+    <div class="row">
+      <label for="eg-keys">Show the stage keys and the − and + keys under each EG graph</label>
+      <input id="eg-keys" type="checkbox">
+    </div>
+
     <h2 id="library-heading">Library</h2>
     <p id="library-line" class="hint">No library loaded.</p>
     <label class="secondary file-button" for="file">Open .syx or library files</label>
@@ -110,6 +116,7 @@
       <button id="reset" type="button" class="secondary" disabled>Reset</button>
       <button id="close-drawer" type="button" class="secondary">Close</button>
     </div>
+    <div id="drawer-tabs" class="drawer-tabs" aria-label="Edit drawer sections"></div>
   </div>
   <div class="drawer-body">
     <p id="drawer-note" class="drawer-note" hidden></p>

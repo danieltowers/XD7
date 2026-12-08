@@ -1,5 +1,6 @@
 // Settings shared by every page of the app: the MIDI port, the four targets
-// with their addresses, and the pause between messages. Kept in localStorage
+// with their addresses, the pause between messages, and whether the EG graphs
+// show their keys. Kept in localStorage
 // under one key, so the hardware page and the library page read and write the
 // same thing. Storage can be missing or refuse (private window, site data
 // blocked); then the defaults apply and nothing is remembered.
@@ -51,6 +52,7 @@ export function defaultSettings() {
     port: null, // the chosen MIDI output's name; null until one is chosen
     targets: Object.fromEntries(TARGETS.map((t) => [t.id, { on: t.on, address: 1 }])),
     pauseMs: DEFAULT_PAUSE_MS,
+    egKeys: false, // whether an EG graph has its stage keys and - and + keys under it
   };
 }
 
@@ -83,6 +85,7 @@ export function normalise(settings) {
     port: typeof settings.port === "string" && settings.port ? settings.port : null,
     targets,
     pauseMs: wholeIn(settings.pauseMs, 0, MAX_PAUSE_MS) ?? defaults.pauseMs,
+    egKeys: typeof settings.egKeys === "boolean" ? settings.egKeys : defaults.egKeys,
   };
 }
 
